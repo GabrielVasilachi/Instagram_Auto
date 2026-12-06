@@ -1,6 +1,6 @@
 import ffmpegPath from 'ffmpeg-static';
 import { spawn } from 'node:child_process';
-import { FOLLOWER_STANDARD } from './follower-series.mjs';
+import { isFollowerEdition } from './follower-series.mjs';
 import { planReel } from './reel-plan.mjs';
 import { selectAssets } from './reel-assets.mjs';
 import { randomUUID } from 'node:crypto';
@@ -86,7 +86,7 @@ function themeSvg(template, width, height) {
 
 function backgroundSvg(post, width, height, design) {
   const light = design.template === 'paper';
-  const follower = !post.storyPromotion && design.growth?.version === FOLLOWER_STANDARD;
+  const follower = !post.storyPromotion && isFollowerEdition(design);
   const topLabel = post.storyPromotion
     ? `NEW ${post.storyPromotion} · ${brandName.toUpperCase()}`
     : (follower ? design.growth.series : brandName).toUpperCase();
@@ -181,26 +181,9 @@ export async function generateImage(post, targetPath, layer = 'complete') {
   return targetPath;
 }
 
-function audioSource(music, duration) {
-  const expressions = {
-    ambient: '0.018*(sin(2*PI*174*t)+sin(2*PI*220*t)+sin(2*PI*261.63*t))',
-    deep: '0.02*(sin(2*PI*110*t)+sin(2*PI*146.83*t)+sin(2*PI*196*t))',
-    focus: '0.016*(sin(2*PI*196*t)+sin(2*PI*246.94*t)+sin(2*PI*293.66*t))',
-    pulse: '0.022*sin(2*PI*110*t)*(0.65+0.35*sin(2*PI*0.5*t))',
-    serenity:
-      '0.014*(sin(2*PI*130.81*t)+sin(2*PI*196*t)+sin(2*PI*261.63*t))*(0.75+0.25*sin(2*PI*0.08*t))',
-    nostalgia:
-      '0.013*(sin(2*PI*146.83*t)+sin(2*PI*220*t)+sin(2*PI*293.66*t))*(0.72+0.28*sin(2*PI*0.12*t))',
-    horizon: '0.015*(sin(2*PI*164.81*t)+sin(2*PI*246.94*t)+sin(2*PI*329.63*t))',
-    starlight:
-      '0.011*(sin(2*PI*261.63*t)+sin(2*PI*392*t)+sin(2*PI*523.25*t))*(0.7+0.3*sin(2*PI*0.16*t))',
-    snowfall:
-      '0.01*(sin(2*PI*174.61*t)+sin(2*PI*233.08*t)+sin(2*PI*349.23*t))*(0.68+0.32*sin(2*PI*0.06*t))',
-  };
-
-  return music === 'silent'
-    ? `anullsrc=r=44100:cl=stereo:d=${duration}`
-    : `aevalsrc=(${expressions[music] ?? expressions.ambient})*(0.7+0.3*sin(2*PI*0.09*t))+0.012*sin(2*PI*(220+55*floor(mod(t/2\\,4)))*t)*exp(-3*mod(t\\,2)):s=44100:d=${duration}`;
+function soundscapeInput(music, duration) {
+  if (music === 'silent') return ['-f', 'lavfi', '-i', `anullsrc=r=44100:cl=stereo:d=${duration}`];
+  return ['-stream_loop', '-1', '-i', path.join(root, 'assets', 'reels', 'music', `${music}.m4a`)];
 }
 
 function backgroundFilter(animation, width, height, duration) {
@@ -261,10 +244,7 @@ export async function generateAudioPreview(music, directory) {
             '-y',
             '-threads',
             '1',
-            '-f',
-            'lavfi',
-            '-i',
-            audioSource(music, 8),
+            ...soundscapeInput(music, 8),
             '-t',
             '8',
             '-vn',
@@ -373,7 +353,7 @@ export async function generateMedia(post, mediaDirectory) {
     args.push(
       ...(assets.audio
         ? ['-stream_loop', '-1', '-i', assets.audio]
-        : ['-f', 'lavfi', '-i', audioSource(design.music, duration)]),
+        : soundscapeInput(design.music, duration)),
     );
     filters.push(
       `[${previous}]${plan.scenes[0].enter ? 'fade=t=in:st=0:d=0.15,' : ''}fade=t=out:st=${duration - 0.25}:d=0.25,format=yuv420p[v]`,

@@ -2,7 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import cron from 'node-cron';
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, readFile, unlink } from 'node:fs/promises';
+import { mkdir, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -65,17 +65,10 @@ import { eligibleForRefresh, refreshScheduledReel } from './refresh-reels.mjs';
 import { cacheReelPreview, loadRefreshSnapshot, replaceRefreshedMedia } from './database.mjs';
 import { isEditorMediaUrl } from './video-editor/assets.mjs';
 
+import { messages } from './message-catalog.mjs';
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const mediaDirectory = process.env.VERCEL ? '/tmp/generated' : path.join(root, 'generated');
-const quotesFile = path.join(root, 'content', 'quotes.json');
-const editorialFile = path.join(root, 'content', 'follower-editions.json');
-async function loadQueueQuotes() {
-  const [editions, quotes] = await Promise.all([
-    readFile(editorialFile, 'utf8').then(JSON.parse),
-    readFile(quotesFile, 'utf8').then(JSON.parse),
-  ]);
-  return [...Object.values(editions).flat().map((beats) => beats.join(' ')), ...quotes];
-}
 const port = Number(process.env.PORT || process.env.API_PORT || 5174);
 const app = express();
 const loginAttempts = new Map();
@@ -324,7 +317,7 @@ app.get('/api/dashboard', async (_request, response) => {
 });
 
 app.get('/api/quotes/random', async (request, response) => {
-  const quotes = JSON.parse(await readFile(quotesFile, 'utf8'));
+  const quotes = messages;
   const count = Math.min(8, Math.max(1, Number(request.query.count) || 1));
   const start = Math.floor(Math.random() * quotes.length);
   response.json(
@@ -333,10 +326,8 @@ app.get('/api/quotes/random', async (request, response) => {
 });
 
 app.get('/api/ideas/random', async (request, response) => {
-  const [quotes, database] = await Promise.all([
-    readFile(quotesFile, 'utf8').then(JSON.parse),
-    loadDatabase(),
-  ]);
+  const quotes = messages;
+  const database = await loadDatabase();
   const format = request.query.format === 'post' ? 'post' : 'reel';
   const cursor = Math.floor(Math.random() * quotes.length);
   const quote = chooseQuote(quotes, cursor, database.posts);
@@ -505,7 +496,7 @@ async function fillQueue() {
   const settings = await loadSettings();
   if (!settings.autopilot) return [];
   const database = await loadQueueContext(settings);
-  const quotes = await loadQueueQuotes();
+  const quotes = messages;
   const additions = [];
   let cursor = database.quoteCursor;
 
@@ -571,7 +562,7 @@ async function refreshOneReel(id, database) {
     generate: generateMedia,
     upload: uploadToCloudinary,
     directory: mediaDirectory,
-    quotes: JSON.parse(await readFile(quotesFile, 'utf8')),
+    quotes: messages,
     history: database.posts,
   });
 }

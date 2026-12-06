@@ -151,7 +151,7 @@ export function normalizeDesign(value = {}, format = 'post') {
     letterSpacing: numberBetween(input.letterSpacing, -2, 12, defaults.letterSpacing),
     lineHeight: numberBetween(input.lineHeight, 90, 160, defaults.lineHeight),
     overlayOpacity: numberBetween(input.overlayOpacity, 0, 65, defaults.overlayOpacity),
-    reelVersion: ['2026.2', FOLLOWER_STANDARD].includes(input.reelVersion) ? input.reelVersion : null,
+    reelVersion: ['2026.2', '2026.3', FOLLOWER_STANDARD].includes(input.reelVersion) ? input.reelVersion : null,
     story: normalizeStoryState(input.story),
     growth: normalizeGrowthState(input.growth),
     performance: normalizePerformanceState(input.performance),

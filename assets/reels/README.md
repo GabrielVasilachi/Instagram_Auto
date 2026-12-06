@@ -1,6 +1,6 @@
 # Optional cinematic footage and music
 
-The engine works without external services: dark animated backgrounds and original synthesized soundscapes are the default. No stock footage or third-party music is bundled. No API key, subscription, or card is needed.
+The engine works without external services: dark animated backgrounds and nine original instrumental loops in `music/` are the default. The studio previews and Reel exports use the same recordings. No stock footage or third-party music is bundled. No API key, subscription, or card is needed.
 
 To use licensed footage/music, place files here and add entries to `manifest.json`:
 

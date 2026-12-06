@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 
+import titles from '../content/track-titles.json';
+
+export function trackTitle(music: string) {
+  return Object.hasOwn(titles, music) ? titles[music as keyof typeof titles] : music;
+}
+
 export function SoundscapePreview({ music, volume }: { music: string; volume: number }) {
   // Remount on selection changes to stop the old sample and reset playback/errors.
   return <Sample key={music} music={music} volume={volume} />;
@@ -23,14 +29,14 @@ function Sample({ music, volume }: { music: string; volume: number }) {
     return <p className="settings-note">Fără muzică — opțiunea „silent” nu conține audio.</p>;
   return (
     <div className="soundscape-preview">
-      <span>Ascultă {music} · 8 secunde</span>
+      <span>Ascultă {trackTitle(music)} · 8 secunde</span>
       <audio
         key={attempt}
         ref={audio}
         controls
         preload="none"
-        aria-label={`Ascultă soundscape ${music}`}
-        src={`/api/soundscapes/${encodeURIComponent(music)}/preview?v=1&attempt=${attempt}`}
+        aria-label={`Ascultă soundscape ${trackTitle(music)}`}
+        src={`/api/soundscapes/${encodeURIComponent(music)}/preview?v=2&attempt=${attempt}`}
         onLoadStart={() => setError(false)}
         onWaiting={() => setLoading(true)}
         onCanPlay={() => setLoading(false)}

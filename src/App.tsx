@@ -1,7 +1,7 @@
 import { Icon } from './video-editor/Icon';
 import { FloatingMenu } from './FloatingMenu';
 import { ThemeToggle } from './Theme';
-import { SoundscapePreview } from './SoundscapePreview';
+import { SoundscapePreview, trackTitle } from './SoundscapePreview';
 import { planReel } from '../server/reel-plan.mjs';
 import { FormEvent, Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -673,7 +673,7 @@ function DesignControls({
             Soundscape
             <select value={draft.design.music} onChange={(e) => update({ music: e.target.value })}>
               {options.music.map((value) => (
-                <option key={value}>{value}</option>
+                <option key={value} value={value}>{trackTitle(value)}</option>
               ))}
             </select>
           </label>
@@ -1674,7 +1674,7 @@ function Studio({
           <span>{draft.design.growth?.recipe || draft.design.template}</span>
           <span>{draft.design.animation}</span>
           <span>{draft.design.duration}s</span>
-          <span>{draft.design.music}</span>
+          <span>{trackTitle(draft.design.music)}</span>
         </div>
       </aside>
     </section>
@@ -2296,7 +2296,7 @@ function Library({
               <select value={music} onChange={(e) => setMusic(e.target.value)}>
                 {options.music.map((value) => (
                   <option key={value} value={value}>
-                    {value}
+                    {trackTitle(value)}
                   </option>
                 ))}
               </select>
@@ -2731,12 +2731,12 @@ function PreviewModal({
             </div>
             <div>
               <dt>Muzică</dt>
-              <dd>{post.design.music}</dd>
+              <dd>{trackTitle(post.design.music)}</dd>
             </div>
           </dl>
           <span className="badge">
             {post.format === 'reel'
-              ? `${post.design.animation} · ${post.design.duration}s · ${post.design.music}`
+              ? `${post.design.animation} · ${post.design.duration}s · ${trackTitle(post.design.music)}`
               : `Post · ${post.design.template}`}
           </span>
           <h2>{post.quote}</h2>

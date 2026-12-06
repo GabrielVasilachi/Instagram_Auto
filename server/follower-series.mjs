@@ -1,4 +1,8 @@
-export const FOLLOWER_STANDARD = '2026.3';
+export const FOLLOWER_STANDARD = '2026.4';
+
+export function isFollowerEdition(design) {
+  return ['2026.3', FOLLOWER_STANDARD].includes(design.growth?.version);
+}
 
 export const followerSeries = {
   focus: { name: 'Focus Reset', promise: 'practical focus resets', template: 'ocean' },

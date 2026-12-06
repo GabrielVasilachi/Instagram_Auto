@@ -1,5 +1,5 @@
 // Shared deterministic timing: the preview and renderer use the same scene clock.
-import { FOLLOWER_STANDARD } from './follower-series.mjs';
+import { FOLLOWER_STANDARD, isFollowerEdition } from './follower-series.mjs';
 
 export const REEL_VERSION = FOLLOWER_STANDARD;
 export const MOODS = {
@@ -98,7 +98,7 @@ export function sceneTexts(text) {
   return scenes;
 }
 export function planReel(text, design = {}) {
-  const cta = design.growth?.version === FOLLOWER_STANDARD && design.growth.cta;
+  const cta = isFollowerEdition(design) && design.growth.cta;
   const lines = sceneTexts(text);
   if (cta) lines.push(cta);
   let time = cta ? 0 : 0.15;

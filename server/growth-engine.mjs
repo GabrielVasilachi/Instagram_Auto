@@ -1,6 +1,7 @@
+import { editorialPillars } from './message-catalog.mjs';
 import { seriesFor } from './follower-series.mjs';
 import { MOODS, moodFor, planReel, REEL_VERSION } from './reel-plan.mjs';
-import { normalizeDesign, sanitizeText } from './design.mjs';
+import { DESIGN_OPTIONS, normalizeDesign, sanitizeText } from './design.mjs';
 
 export const GROWTH_VERSION = REEL_VERSION;
 
@@ -186,6 +187,7 @@ const hooks = {
 };
 
 export function detectPillar(quote) {
+  if (editorialPillars.has(quote)) return editorialPillars.get(quote);
   const text = sanitizeText(quote, 220);
   return pillarRules.find(([, pattern]) => pattern.test(text))?.[0] ?? 'growth';
 }
@@ -255,9 +257,10 @@ export function growthDesignFor(quote, format = 'reel', cursor = 0, posts = [], 
         ? 'obsidian'
         : config.templates.find((t) => !recent.some((p) => p.design?.template === t)) ||
           config.templates[cursor % config.templates.length];
-    visual.music =
-      config.music.find((t) => !recent.some((p) => p.design?.music === t)) ||
-      config.music[cursor % config.music.length];
+    const tracks = DESIGN_OPTIONS.music.filter((track) => track !== 'silent');
+    const recentTracks = posts.filter((post) => post.format === 'reel')
+      .slice(1 - tracks.length).map((post) => post.design?.music);
+    visual.music = [...config.music, ...tracks].find((track) => !recentTracks.includes(track));
     visual.font = recipe.font;
     visual.fontSize = 78;
     visual.textAlign = recipe.key === 'noir-impact' ? 'left' : 'center';
