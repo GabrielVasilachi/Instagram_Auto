@@ -1,9 +1,13 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Moon, Play, Plus, Sun } from 'lucide-react';
 import { InstantCamera } from './InstantCamera';
 import { PlannerDemo } from './PlannerDemo';
 import { photos } from './photos';
+import { pages, type PublicPage } from './pages';
 import './landing.css';
+
+const PostMaker = lazy(() => import('./PostMaker'));
+const Sounds = lazy(() => import('./Sounds'));
 
 const studio = '/#overview';
 const themeKey = 'instagram-auto-landing-theme';
@@ -19,7 +23,7 @@ function initialTheme(): LandingTheme {
 
 function Brand() {
   return (
-    <a className="ia-brand" href="#main" aria-label="Instagram Auto home">
+    <a className="ia-brand" href="/#main" aria-label="Instagram Auto home">
       <svg viewBox="0 0 56 44" width="42" height="34" aria-hidden="true" fill="currentColor">
         <g transform="skewX(-16)">
           <rect x="13" y="7" width="10.5" height="30" rx="3" />
@@ -47,7 +51,7 @@ const questions = [
   ],
 ];
 
-export default function LandingPage() {
+export default function LandingPage({ page }: { page: PublicPage }) {
   const [theme, setTheme] = useState<LandingTheme>(initialTheme);
   const [photo, setPhoto] = useState(0);
   const dark = theme === 'dark';
@@ -56,18 +60,15 @@ export default function LandingPage() {
     const oldLang = document.documentElement.lang;
     const meta = document.querySelector('meta[name="description"]');
     const description = meta?.getAttribute('content') ?? '';
-    document.title = 'Instagram Auto — Schedule posts, Reels and Stories';
+    document.title = pages[page].title;
     document.documentElement.lang = 'en';
-    meta?.setAttribute(
-      'content',
-      'Plan and schedule Instagram posts, Reels and Stories. Track publishing and insights in your studio.',
-    );
+    meta?.setAttribute('content', pages[page].description);
     return () => {
       document.title = oldTitle;
       document.documentElement.lang = oldLang;
       meta?.setAttribute('content', description);
     };
-  }, []);
+  }, [page]);
   useEffect(() => {
     const meta = document.querySelector('meta[name="theme-color"]');
     const previous = meta?.getAttribute('content');
@@ -96,8 +97,14 @@ export default function LandingPage() {
           <header className="ia-width ia-header">
             <Brand />
             <nav aria-label="Main navigation">
-              <a href="#how-it-works">How it works</a>
-              <a href="#faq">FAQ</a>
+              <a href="/#how-it-works">How it works</a>
+              <a href="/post-maker" aria-current={page === '/post-maker' ? 'page' : undefined}>
+                Post maker
+              </a>
+              <a href="/sounds" aria-current={page === '/sounds' ? 'page' : undefined}>
+                Reel sounds
+              </a>
+              <a href="/#faq">FAQ</a>
             </nav>
             <div className="ia-tools">
               <button
@@ -112,47 +119,70 @@ export default function LandingPage() {
               </a>
             </div>
           </header>
-          <section id="intro" tabIndex={-1} className="ia-width ia-hero" aria-labelledby="ia-title">
-            <div className="ia-copy">
-              <h1 id="ia-title">
-                Instagram,
-                <br />
-                on <em>autopilot.</em>
-              </h1>
-              <p>
-                Schedule posts, Reels and Stories in one place. They go live even when you’re
-                offline.
-              </p>
-              <div className="ia-actions">
-                <a href={studio} className="ia-pill ia-primary">
-                  Open studio <ArrowRight size={19} aria-hidden="true" />
-                </a>
-                <a href="#product" className="ia-pill ia-secondary">
-                  <Play size={15} fill="currentColor" aria-hidden="true" />
-                  Try demo
-                </a>
+          {page === '/' ? (
+            <section
+              id="intro"
+              tabIndex={-1}
+              className="ia-width ia-hero"
+              aria-labelledby="ia-title"
+            >
+              <div className="ia-copy">
+                <h1 id="ia-title">
+                  Instagram,
+                  <br />
+                  on <em>autopilot.</em>
+                </h1>
+                <p>
+                  Schedule posts, Reels and Stories in one place. They go live even when you’re
+                  offline.
+                </p>
+                <div className="ia-actions">
+                  <a href={studio} className="ia-pill ia-primary">
+                    Open studio <ArrowRight size={19} aria-hidden="true" />
+                  </a>
+                  <a href="#product" className="ia-pill ia-secondary">
+                    <Play size={15} fill="currentColor" aria-hidden="true" />
+                    Try demo
+                  </a>
+                </div>
               </div>
-            </div>
-            <InstantCamera index={photo} onShoot={() => setPhoto((i) => (i + 1) % photos.length)} />
-          </section>
+              <InstantCamera
+                index={photo}
+                onShoot={() => setPhoto((i) => (i + 1) % photos.length)}
+              />
+            </section>
+          ) : (
+            <section
+              id="intro"
+              tabIndex={-1}
+              className="ia-width ia-tool"
+              aria-labelledby="ia-title"
+            >
+              <Suspense fallback={<span role="status">Loading…</span>}>
+                {page === '/post-maker' ? <PostMaker /> : <Sounds />}
+              </Suspense>
+            </section>
+          )}
         </div>
-        <div id="less-work">
-          <PlannerDemo photo={photo} onSelect={setPhoto} />
-          <section className="ia-faq ia-width" id="faq" aria-labelledby="ia-questions">
-            <h2 id="ia-questions">FAQ</h2>
-            <div id="features">
-              {questions.map(([question, answer]) => (
-                <details key={question}>
-                  <summary>
-                    {question}
-                    <Plus size={21} aria-hidden="true" />
-                  </summary>
-                  <p>{answer}</p>
-                </details>
-              ))}
-            </div>
-          </section>
-        </div>
+        {page === '/' && (
+          <div id="less-work">
+            <PlannerDemo photo={photo} onSelect={setPhoto} />
+            <section className="ia-faq ia-width" id="faq" aria-labelledby="ia-questions">
+              <h2 id="ia-questions">FAQ</h2>
+              <div id="features">
+                {questions.map(([question, answer]) => (
+                  <details key={question}>
+                    <summary>
+                      {question}
+                      <Plus size={21} aria-hidden="true" />
+                    </summary>
+                    <p>{answer}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
+          </div>
+        )}
       </main>
       <footer className="ia-footer ia-width">
         <Brand />

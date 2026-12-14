@@ -1,0 +1,558 @@
+.ia-player {
+  gap: 20px;
+}
+.ia-track-title,
+.ia-transport,
+.ia-library > div,
+.ia-library > button,
+.ia-times {
+  display: flex;
+  align-items: center;
+}
+.ia-track-title,
+.ia-times,
+.ia-library > div {
+  justify-content: space-between;
+}
+.ia-player h2 {
+  font-size: clamp(24px, 2.1vw, 36px);
+  letter-spacing: -0.04em;
+  font-weight: 580;
+}
+.ia-track-title span,
+.ia-times {
+  font-size: 14px;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+.ia-wave {
+  height: 65px;
+  position: relative;
+  isolation: isolate;
+}
+.ia-wave input[type='range'] {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.ia-wave:has(:focus-visible) {
+  outline: 2px solid var(--violet);
+  outline-offset: 4px;
+}
+.ia-times {
+  margin-top: 10px;
+  font-size: 13px;
+}
+.ia-bars,
+.ia-progress {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: color-mix(in srgb, var(--violet) 43%, var(--paper));
+}
+.ia-progress .ia-bars {
+  color: var(--violet);
+}
+.ia-bars span {
+  border-radius: 25px;
+  width: 0.77%;
+  background: currentColor;
+}
+.ia-transport {
+  gap: 10px;
+}
+.ia-transport .ia-play {
+  width: 68px;
+  height: 68px;
+  background: var(--action);
+  color: white;
+  box-shadow:
+    0 7px 18px #4428b536,
+    inset 0 1px 1px #ffffff45;
+}
+.ia-transport .ia-play:hover {
+  background: #5339d6;
+  color: white;
+}
+.ia-play .lucide-play {
+  margin-left: 4px;
+}
+.ia-transport .ia-secondary {
+  height: 48px;
+  font-size: 15px;
+  margin-left: auto;
+  padding-inline: 19px;
+  gap: 10px;
+}
+.ia-player dialog {
+  width: min(430px, 90vw);
+  max-height: 88svh;
+  border: 0;
+  color: var(--fg);
+  padding: 0;
+  background: var(--paper);
+  border-radius: 25px;
+  box-shadow: 0 24px 120px #140f3e4d;
+  overscroll-behavior: contain;
+}
+.ia-player dialog::backdrop {
+  background: #16113666;
+  backdrop-filter: blur(6px);
+}
+.ia-library {
+  padding: 20px;
+}
+.ia-library > div {
+  margin: 0 0 12px 12px;
+}
+.ia-library > button {
+  border-radius: 13px;
+  width: 100%;
+  font-size: 16px;
+  letter-spacing: -0.025em;
+  gap: 14px;
+  padding: 10px 16px 10px 12px;
+}
+.ia-library > button:is(:hover, [aria-current='true']) {
+  color: var(--violet);
+  background: color-mix(in srgb, var(--violet) 9%, transparent);
+}
+.ia-library button svg {
+  margin-left: auto;
+}
+.ia-mini {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 33px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 9px solid #252533;
+}
+.ia-mini::after {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #1c192a;
+}
+@media (max-width: 1060px) {
+  .ia-transport {
+    gap: 3px;
+  }
+  .ia-transport .ia-play {
+    width: 56px;
+    height: 56px;
+  }
+  .ia-transport .ia-secondary {
+    height: 44px;
+    padding-inline: 13px;
+    font-size: 14px;
+    gap: 7px;
+  }
+}
+@media (max-width: 800px) {
+  .ia-wave {
+    height: 48px;
+  }
+  .ia-player {
+    gap: 14px;
+  }
+}
+@media (max-width: 375px) {
+  .ia-transport .ia-secondary svg {
+    display: none;
+  }
+}
+
+/* The entire deck is a toggle. Its parts share a local coordinate system. */
+.ia-turntable {
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  position: relative;
+}
+.ia-turntable::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 82% 2% -4% 9%;
+  background: radial-gradient(ellipse closest-side, #27164d69, transparent);
+  filter: blur(14px);
+  transform: rotate(7deg);
+}
+.ia-deck {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1.12;
+  border-radius: 12%;
+  perspective: 1250px;
+  container-type: inline-size;
+}
+.ia-machine {
+  display: block;
+  width: 82%;
+  aspect-ratio: 1.17;
+  position: relative;
+  transform-style: preserve-3d;
+  transform: translateY(-5%) rotateX(32deg) rotateY(-12deg) rotateZ(20deg);
+  transition: transform 0.7s var(--ease);
+}
+.ia-machine::before,
+.ia-machine::after,
+.ia-plinth {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9% / 10.5%;
+}
+.ia-machine::before {
+  transform: translateZ(-6cqw);
+  background: linear-gradient(92deg, #372097, #6552e9 6%, #4232be 69%, #2e2079);
+  box-shadow:
+    0 2px 2px #9487ff inset,
+    0 6px 8px -1px #2c1e83,
+    0 16px 22px -6px #2213583b,
+    0 32px 48px -16px #25165b40;
+}
+.ia-machine::after {
+  transform: translateZ(-3cqw);
+  background: linear-gradient(98deg, #5841d4, #826cff 8%, #5d41f3 76%, #4230c6 94%, #382492);
+  box-shadow:
+    0 1.15cqw 0 #5132cc,
+    0 2cqw 0 #4231b7;
+}
+.ia-plinth {
+  display: block;
+  background: linear-gradient(134deg, #fff, #f6f4fc 29%, #eeedf7 76%, #d5d4ee);
+  box-shadow:
+    inset 0 0 0.2cqw 0.2cqw #ffffffcc,
+    inset 0.2cqw 0.75cqw 0.7cqw #fff,
+    inset -0.5cqw -0.3cqw 0.6cqw #b2afd059,
+    0 0.4cqw 0.2cqw #e1def1,
+    0 1.25cqw 0 #cac7e0,
+    0 1.65cqw 0.45cqw #9a93bf,
+    0 2cqw 0.2cqw #6258a6a3;
+  transform: translateZ(0);
+}
+.ia-plinth span {
+  display: block;
+  position: absolute;
+}
+.ia-platter,
+.ia-bearing,
+.ia-pivot,
+.ia-dial,
+.ia-power,
+.ia-spindle {
+  background: conic-gradient(
+    #a1a1b7,
+    #fff 12%,
+    #9998b0 24%,
+    #efedf2,
+    #85869b,
+    #fbfdff 68%,
+    #acacc1,
+    #fff,
+    #a1a1b7
+  );
+  border-radius: 50%;
+  aspect-ratio: 1;
+  box-shadow:
+    inset 0 0 0.25cqw #48455a,
+    0 0.34cqw 0 #817e98,
+    0 0.7cqw 0.8cqw #12123366;
+}
+.ia-platter {
+  width: 73%;
+  left: 5%;
+  top: 5%;
+  box-shadow:
+    0 0.4cqw 0.25cqw #3f414f,
+    0 0.8cqw 0.1cqw #494656,
+    0 1.2cqw 0.1cqw #252537,
+    0 2cqw 1.9cqw #1715305e;
+}
+.ia-platter::before {
+  content: '';
+  position: absolute;
+  inset: 0.75%;
+  background: repeating-conic-gradient(#44424a 0deg 0.4deg, #c5c3d0 0.45deg 0.9deg);
+  border-radius: 50%;
+}
+.ia-vinyl {
+  inset: 2.5%;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(
+      circle closest-side,
+      transparent 0 0.6%,
+      #ffffff11 0.7%,
+      #00000033 0.95%
+    ),
+    radial-gradient(
+      circle closest-side,
+      transparent 40%,
+      #03030d 40.6%,
+      transparent 41%,
+      transparent 56%,
+      #0f0e24 56.6%,
+      transparent 57.6%,
+      transparent 79%,
+      #010211 79.5%,
+      transparent 80%,
+      transparent 95%,
+      #111020 96%
+    ),
+    conic-gradient(
+      from -30deg,
+      #454456,
+      #191822 12%,
+      #090912 17%,
+      #10111d 22%,
+      #434253 30%,
+      #131422 37%,
+      #090916 40%,
+      #2f2c41 47%,
+      #565362 50%,
+      #161625 59%,
+      #0c0c16 67%,
+      #565464 74%,
+      #242232 78%,
+      #0c0d14 85%,
+      #1c1b29 94%,
+      #454456
+    );
+  box-shadow:
+    inset 0 0 0.35cqw 0.32cqw #0c0d16,
+    0 0.4cqw 0.4cqw #0009;
+}
+.ia-disc-label {
+  inset: 31%;
+  border-radius: 50%;
+  color: #261732;
+  box-shadow:
+    inset 0 0 1px 0.24cqw #fffb,
+    0 0 0 0.35cqw #090813,
+    0 0 0 0.44cqw #fff3;
+  font-size: 3.7cqw;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  background-image: linear-gradient(145deg, #fff4, transparent 60%, #37185730);
+  transition: background-color 0.42s;
+}
+.ia-disc-label span {
+  top: 9%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.ia-disc-label svg {
+  width: 27%;
+  height: auto;
+  position: absolute;
+  bottom: 14%;
+  left: 36%;
+}
+.ia-spindle {
+  inset: 48.1%;
+  box-shadow:
+    0 0.35cqw 0.2cqw #3f3848,
+    0 0.58cqw 0.45cqw #24172d80;
+}
+.ia-stripes {
+  top: 0.2%;
+  left: 13%;
+  width: 13%;
+  height: 7%;
+  transform: skewX(-16deg);
+  background: linear-gradient(to right, #fa5444 25%, #ffab37 25% 50%, #fee668 50% 75%, #47c68b 75%);
+}
+.ia-power {
+  bottom: 9%;
+  left: 6%;
+  width: 9%;
+}
+.ia-power span {
+  inset: 12%;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #ff6349, #fa3f23 80%);
+  box-shadow:
+    inset 0 0.22cqw 0.15cqw #ffb490,
+    0 0.4cqw 0.15cqw #ae2015,
+    0 0.55cqw 0.45cqw #4b1e1d;
+  transform: translateY(-9%);
+}
+.ia-led {
+  left: 17%;
+  bottom: 10.5%;
+  width: 2.1%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #aeaba7;
+  box-shadow:
+    0 0 0 0.34cqw #29283e,
+    0 0.38cqw 0.34cqw #fff,
+    inset 0 0.38cqw 0.24cqw #25243973;
+}
+.ia-plinth-logo {
+  width: 11%;
+  bottom: 2.2%;
+  height: 5%;
+  left: 36%;
+  transform: skew(-16deg);
+}
+.ia-plinth-logo span {
+  height: 72%;
+  width: 16%;
+  background: #6251ec;
+  border-radius: 0.25cqw;
+  top: 14%;
+  left: 17%;
+}
+.ia-plinth-logo span:nth-child(2) {
+  top: 0;
+  height: 100%;
+  left: 42%;
+}
+.ia-plinth-logo span:nth-child(3) {
+  left: 67%;
+}
+.ia-bearing {
+  width: 15%;
+  top: 6%;
+  right: 6%;
+  box-shadow:
+    0 0 0 0.6cqw #c6c4d9,
+    0 0.5cqw 1cqw #19193466;
+}
+.ia-arm {
+  width: 9%;
+  height: 63%;
+  right: 9%;
+  top: 9.5%;
+  transform-origin: 50% 8.5%;
+  transform: rotate(6deg);
+  transition: transform 0.85s var(--ease);
+  filter: drop-shadow(0.85cqw 1.2cqw 0.52cqw #16153169);
+}
+.ia-tube {
+  height: 90%;
+  width: 26%;
+  left: 37%;
+  background: linear-gradient(
+    to right,
+    #9998a1,
+    #eee 17%,
+    white 26%,
+    #585969 60%,
+    #696977 76%,
+    #b4b0bf
+  );
+}
+.ia-pivot {
+  width: 100%;
+  top: 0;
+}
+.ia-weight {
+  width: 67%;
+  height: 9%;
+  left: 16%;
+  top: -8%;
+  border-radius: 0.5cqw;
+  background: linear-gradient(90deg, #171626, #46465a 25%, #141520 65%, #2c2d40);
+  box-shadow:
+    inset 0 0.3cqw 0.1cqw #59596c,
+    0 0.3cqw 0.2cqw #151322;
+}
+.ia-needle {
+  width: 66%;
+  left: 17%;
+  height: 19%;
+  top: 84%;
+  background: linear-gradient(90deg, #323142 0%, #464452 17%, #211f2a 70%, #11111c);
+  transform: rotate(17deg);
+  transform-origin: top;
+  border-radius: 22%;
+  box-shadow:
+    inset 0 0.4cqw 0.2cqw #6f7183,
+    0 0.55cqw 0 #e94f3a;
+}
+.ia-needle::after {
+  content: '';
+  position: absolute;
+  width: 8%;
+  height: 75%;
+  left: 115%;
+  background: #555563;
+  transform: rotate(-20deg);
+}
+.ia-dial {
+  width: 10%;
+  bottom: 10%;
+  right: 8%;
+  box-shadow:
+    0 0.6cqw 0 #aaa8be,
+    0 1cqw 0 #66657e,
+    0 1.6cqw 1cqw #1d183d63,
+    0 1cqw 0 0.45cqw #d0cde0;
+}
+.ia-dial::after {
+  content: '';
+  width: 5%;
+  height: 34%;
+  background: #222132;
+  transform: rotate(42deg);
+  position: absolute;
+  top: 13%;
+  right: 27%;
+}
+.ia-vents {
+  bottom: 7%;
+  right: 23%;
+  width: 14%;
+  height: 4%;
+  background: repeating-linear-gradient(to right, #31313c 0 7%, transparent 7% 17%);
+  transform: skew(-7deg);
+}
+.ia-deck[data-playing='true'] .ia-arm {
+  transform: rotate(30deg);
+}
+.ia-deck[data-playing='true'] .ia-led {
+  background: #65ff9b;
+  box-shadow:
+    0 0 0 0.34cqw #29283e,
+    0 0 1.4cqw #24ff8c;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ia-track-title h2,
+  .ia-player dialog[open] {
+    animation: ia-enter 0.3s var(--ease);
+  }
+  .ia-disc-label {
+    animation: ia-rotate 3.6s linear infinite paused;
+  }
+  .ia-deck[data-playing='true'] .ia-disc-label {
+    animation-play-state: running;
+  }
+  .ia-progress {
+    transition: clip-path 0.23s linear;
+  }
+  @keyframes ia-rotate {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ia-deck:hover .ia-machine {
+    transform: translateY(-6%) rotateX(26deg) rotateY(-8deg) rotateZ(16deg);
+  }
+}

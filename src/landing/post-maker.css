@@ -1,0 +1,225 @@
+.ia-editor :is(label, fieldset) {
+  color: var(--fg);
+  font-size: 16px;
+  font-weight: 570;
+  letter-spacing: -0.025em;
+  display: grid;
+  gap: 10px;
+}
+.ia-editor legend {
+  padding: 0;
+  margin-bottom: 12px;
+}
+.ia-editor .ia-thumbs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(12px, 1.2vw, 20px);
+  max-width: 100%;
+}
+.ia-editor .ia-thumbs img {
+  width: 100%;
+  max-width: none;
+}
+.ia-editor .ia-add {
+  aspect-ratio: 1;
+  border: 1.5px dashed color-mix(in srgb, var(--violet) 66%, transparent);
+  background: color-mix(in srgb, var(--violet) 6%, transparent);
+  color: var(--violet);
+  display: grid;
+  place-items: center;
+}
+.ia-text {
+  position: relative;
+}
+.ia-text input,
+.ia-formats {
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  border: 1px solid var(--rule);
+  color: var(--fg);
+  border-radius: 15px;
+  height: 55px;
+  letter-spacing: -0.02em;
+  font-size: 16px;
+  padding-inline: 18px 46px;
+  font-weight: 460;
+}
+.ia-text input::placeholder {
+  color: var(--secondary);
+}
+.ia-text svg {
+  color: var(--secondary);
+  position: absolute;
+  right: 17px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.ia-formats {
+  padding: 5px;
+  display: flex;
+  gap: 4px;
+}
+.ia-formats button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+  border-radius: 10px;
+  letter-spacing: -0.02em;
+  font-weight: 550;
+}
+.ia-formats button:hover {
+  background: var(--sky);
+}
+.ia-formats button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--violet) 13%, var(--paper));
+  color: var(--violet);
+}
+.ia-formats button span {
+  height: 16px;
+  border: 1.6px solid;
+  border-radius: 3px;
+}
+.ia-save {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 8px;
+}
+.ia-save span {
+  font-size: 14px;
+  color: var(--secondary);
+  letter-spacing: -0.02em;
+}
+.ia-editor p {
+  font-size: 14px;
+}
+.ia-proof {
+  display: grid;
+  justify-items: center;
+  gap: clamp(24px, 2.8vw, 54px);
+}
+.ia-stack {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: clamp(385px, min(43vw, 57svh), 660px);
+  container-type: size;
+}
+.ia-sheets {
+  height: min(100cqh, 76cqw);
+  position: relative;
+  transform: perspective(1300px) rotateY(-5deg) rotate(3deg);
+  transition: transform 0.5s var(--ease);
+}
+.ia-sheets img,
+.ia-sheets canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  box-shadow:
+    0 26px 54px -18px #21184461,
+    0 2px 4px #27195225;
+}
+.ia-sheets img {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  padding: 4%;
+  background: #fffbf4;
+  transform: translate(-5%, 0) rotate(-10deg);
+}
+.ia-sheets img:nth-child(2) {
+  transform: translate(6%, 1%) rotate(7deg);
+  background: #f8f5ff;
+}
+.ia-sheets canvas {
+  position: absolute;
+  inset: 0;
+}
+.ia-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.ia-layout span {
+  text-align: center;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  min-width: 105px;
+}
+.ia-layout .ia-round {
+  border: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--paper) 72%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ia-sheets:hover {
+    transform: perspective(1300px) rotateY(0) rotate(0);
+  }
+  .ia-sheets canvas {
+    animation: ia-draw 0.44s var(--ease);
+  }
+  @keyframes ia-draw {
+    from {
+      transform: translate(4%, -3%) rotate(6deg);
+      opacity: 0.55;
+    }
+  }
+}
+@media (max-width: 960px) {
+  .ia-save {
+    gap: 14px;
+  }
+  .ia-save .ia-pill {
+    gap: 12px;
+    padding-inline: 18px;
+    font-size: 15px;
+    height: 51px;
+  }
+  .ia-formats button {
+    gap: 5px;
+    font-size: 14px;
+  }
+  .ia-save span {
+    font-size: 12px;
+  }
+}
+@media (max-width: 800px) {
+  .ia-stack {
+    height: min(72vw, 40svh, 380px);
+  }
+  .ia-proof {
+    gap: 24px;
+    margin-top: 32px;
+  }
+  .ia-editor .ia-thumbs {
+    gap: 13px;
+  }
+  .ia-layout .ia-round {
+    width: 42px;
+    height: 42px;
+  }
+  .ia-editor :is(label, fieldset) {
+    font-size: 15px;
+  }
+  .ia-save {
+    justify-content: space-between;
+  }
+}
+@media (max-width: 375px) {
+  .ia-formats button span {
+    display: none;
+  }
+  .ia-save {
+    gap: 7px;
+  }
+  .ia-save .ia-pill {
+    padding-inline: 15px;
+    font-size: 14px;
+  }
+}
