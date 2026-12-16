@@ -4,12 +4,12 @@ import { InstantCamera } from './InstantCamera';
 import { PlannerDemo } from './PlannerDemo';
 import { photos } from './photos';
 import { pages, type PublicPage } from './pages';
+import { dashboardUrl } from '../routes';
 import './landing.css';
 
 const PostMaker = lazy(() => import('./PostMaker'));
 const Sounds = lazy(() => import('./Sounds'));
 
-const studio = '/#overview';
 const themeKey = 'instagram-auto-landing-theme';
 type LandingTheme = 'light' | 'dark';
 
@@ -114,7 +114,7 @@ export default function LandingPage({ page }: { page: PublicPage }) {
               >
                 {dark ? <Sun size={20} /> : <Moon size={20} />}
               </button>
-              <a className="ia-pill ia-sign-in" href={studio}>
+              <a className="ia-pill ia-sign-in" href={dashboardUrl}>
                 Sign in <ArrowUpRight size={17} aria-hidden="true" />
               </a>
             </div>
@@ -137,7 +137,7 @@ export default function LandingPage({ page }: { page: PublicPage }) {
                   offline.
                 </p>
                 <div className="ia-actions">
-                  <a href={studio} className="ia-pill ia-primary">
+                  <a href={dashboardUrl} className="ia-pill ia-primary">
                     Open studio <ArrowRight size={19} aria-hidden="true" />
                   </a>
                   <a href="#product" className="ia-pill ia-secondary">
@@ -167,6 +167,28 @@ export default function LandingPage({ page }: { page: PublicPage }) {
         {page === '/' && (
           <div id="less-work">
             <PlannerDemo photo={photo} onSelect={setPhoto} />
+            <section className="ia-kit ia-width" aria-label="Free creative tools">
+              <a href={`/post-maker?photo=${photo}`}>
+                <span className="ia-kit-print" aria-hidden="true">
+                  <img src={photos[photo].src} alt="" loading="lazy" />
+                </span>
+                <span>
+                  <strong>
+                    Post maker <ArrowUpRight aria-hidden="true" />
+                  </strong>
+                  <small>Edit the {photos[photo].title} photo or upload your own.</small>
+                </span>
+              </a>
+              <a href="/sounds">
+                <span className="ia-kit-record" aria-hidden="true" />
+                <span>
+                  <strong>
+                    Reel sounds <ArrowUpRight aria-hidden="true" />
+                  </strong>
+                  <small>Preview nine original tracks for your next Reel.</small>
+                </span>
+              </a>
+            </section>
             <section className="ia-faq ia-width" id="faq" aria-labelledby="ia-questions">
               <h2 id="ia-questions">FAQ</h2>
               <div id="features">

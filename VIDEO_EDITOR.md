@@ -2,6 +2,8 @@
 
 After signing in, select **Video Editor** from the menu or open `/video-editor` on your site.
 
+Use the back arrow in the editor to save your project and return to **Overview**. If the save fails, the editor stays open. Select **Continuă montajul** on the dashboard to reopen the project in the same browser.
+
 1. Click **Import media** and choose videos, images, or audio files from your computer.
 2. Drag files onto the timeline. You can move, trim, and split clips, add text, and preview the result.
 3. Click **Export**, then **Export video** to create an MP4. Click **Download video** to save it to your computer.

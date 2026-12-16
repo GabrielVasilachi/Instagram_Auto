@@ -1,0 +1,128 @@
+.metrics article > div {
+  align-items: center;
+}
+.metrics article svg,
+.pipeline > button > svg {
+  color: var(--accent);
+}
+.pipeline .slot-index {
+  font:
+    550 12px 'Studio Mono',
+    monospace;
+  color: var(--ink);
+}
+.pipeline .format-icon.post {
+  background: color-mix(in srgb, #46af8b 17%, var(--surface));
+  color: color-mix(in srgb, #46af8b 54%, var(--ink));
+}
+.overview-grid .bar-chart {
+  height: 145px;
+}
+.overview-grid .bar-chart > div:last-child i {
+  background: var(--brand-accent);
+}
+.video-project {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 23px;
+  padding: 22px 26px;
+  background: linear-gradient(108deg, var(--accent-soft), var(--surface) 85%);
+  border: 1px solid color-mix(in srgb, var(--accent) 17%, var(--line));
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.video-project:hover {
+  border-color: var(--accent);
+}
+.video-cover {
+  width: 72px;
+  height: 100px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  position: relative;
+  transform: rotate(-5deg);
+  color: white;
+  background:
+    radial-gradient(ellipse at 10% 100%, #ffb99b, transparent 65%),
+    linear-gradient(135deg, #292164, #6154e8 58%, #c5baff);
+  border-radius: 10px;
+  border: 3px solid white;
+  box-shadow:
+    5px 3px 0 #aca4fd,
+    9px 6px 0 #8074e4,
+    5px 10px 14px #25205326;
+  transition: transform 0.2s;
+}
+.video-cover img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 7px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .video-project:hover .video-cover {
+    transform: rotate(0);
+  }
+}
+.video-summary {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+.video-summary .eyebrow,
+.video-action {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--accent);
+  margin: 0;
+}
+.video-summary strong {
+  font-size: 17px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: -0.035em;
+}
+.video-summary small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.video-action {
+  margin-top: 9px;
+  font-size: 13px;
+  font-weight: 650;
+}
+@media (min-width: 1201px) {
+  .video-project {
+    grid-column: 2;
+  }
+  .video-project + .panel {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+  }
+}
+@media (max-width: 700px) {
+  .overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .overview-grid .panel,
+  .metrics article {
+    padding: 16px;
+  }
+  .pipeline > button {
+    gap: 9px;
+  }
+  .video-project {
+    padding: 18px;
+    gap: 19px;
+  }
+  .video-cover {
+    width: 56px;
+    height: 84px;
+  }
+}

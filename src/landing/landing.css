@@ -556,6 +556,77 @@
   font-weight: 540;
   padding-block: 25px;
 }
+.ia-kit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(18px, 2vw, 36px);
+  padding-bottom: clamp(64px, 9vw, 150px);
+}
+.ia-kit a {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 2.5vw, 44px);
+  padding: clamp(25px, 3.2vw, 54px);
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--wash) 43%, var(--paper));
+}
+.ia-kit a:last-child {
+  background: color-mix(in srgb, #ffae80 19%, var(--paper));
+}
+.ia-kit strong {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: clamp(21px, 2vw, 34px);
+  letter-spacing: -0.045em;
+  font-weight: 620;
+}
+.ia-kit small {
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(14px, 1.15vw, 18px);
+  color: var(--secondary);
+  max-width: 29ch;
+}
+.ia-kit-print,
+.ia-kit-record {
+  width: clamp(72px, 8.2vw, 132px);
+  flex-shrink: 0;
+  aspect-ratio: 1;
+  transition: transform 0.38s var(--ease);
+  box-shadow: 0 9px 14px #21162b2b;
+}
+.ia-kit-print {
+  padding: 6px 6px 14px;
+  background: #fff;
+  transform: rotate(-9deg);
+  border-radius: 4px;
+}
+.ia-kit-print img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.ia-kit-record {
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #fff 3%, #fc9264 4% 32%, transparent 33%),
+    repeating-radial-gradient(circle, #ffffff10 0 1px, transparent 1px 3px),
+    conic-gradient(from -30deg, #151323, #504956, #151323 24% 49%, #504956 62%, #151323 75%);
+}
+.ia-kit a:hover strong {
+  color: var(--violet);
+}
+.ia-kit a:hover > span:first-child {
+  transform: rotate(4deg) scale(1.06);
+}
+@media (max-width: 800px) {
+  .ia-kit {
+    grid-template-columns: 1fr;
+    max-width: 560px;
+  }
+}
 .ia-faq summary::-webkit-details-marker {
   display: none;
 }

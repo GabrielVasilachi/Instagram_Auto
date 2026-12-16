@@ -4,7 +4,8 @@ import { formats, layouts, drawPost } from './artwork';
 import { photos } from './photos';
 import './post-maker.css';
 
-const initial = photos[1];
+const selectedPhoto = new URLSearchParams(location.search).get('photo');
+const initial = photos.find((_, index) => String(index) === selectedPhoto) ?? photos[1];
 const custom = 'Your photo';
 
 export default function PostMaker() {

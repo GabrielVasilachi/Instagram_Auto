@@ -7,6 +7,7 @@ import {
   ChevronRight,
   CircleHelp,
   Clapperboard,
+  Clock3,
   Copy,
   Ellipsis,
   Eye,
@@ -52,6 +53,7 @@ import {
 const icons: Record<string, LucideIcon> = {
   dashboard: LayoutDashboard,
   calendar: CalendarDays,
+  clock: Clock3,
   chart: BarChart3,
   settings: SlidersHorizontal,
   bolt: Zap,

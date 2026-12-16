@@ -17,8 +17,3 @@ export const pages = {
 };
 
 export type PublicPage = keyof typeof pages;
-
-export function publicPage() {
-  const path = window.location.pathname.replace(/\/$/, '') || '/';
-  return Object.hasOwn(pages, path) ? (path as PublicPage) : null;
-}

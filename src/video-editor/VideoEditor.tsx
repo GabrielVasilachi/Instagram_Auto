@@ -5,6 +5,7 @@ import { newProject } from './model';
 import { clearMedia } from './storage';
 import { Icon } from './Icon';
 import { ThemeToggle } from '../Theme';
+import { dashboardUrl } from '../routes';
 import { MediaLibrary } from './MediaLibrary';
 import { VideoPreview } from './VideoPreview';
 import { Timeline } from './Timeline';
@@ -50,17 +51,18 @@ export default function VideoEditor() {
       <header className="ve-header">
         <a
           className="ve-back"
-          href="/"
-          title="Back to Silent Forward"
-          aria-label="Back to Silent Forward"
+          href={dashboardUrl}
+          title="Back to dashboard"
+          aria-label="Back to dashboard"
           onClick={(event) => {
             event.preventDefault();
             void editor.persist(editor.project).then((saved) => {
-              if (saved) window.location.href = '/';
+              if (saved) window.location.assign(dashboardUrl);
             });
           }}
         >
           <Icon name="back" size={16} />
+          <span>Dashboard</span>
         </a>
         <div className="ve-brand" aria-label="Silent Forward Video Editor">
           <span className="ve-brand-mark">SF</span>

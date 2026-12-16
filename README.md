@@ -28,6 +28,10 @@ Keep `.env` private. Do not publish it or use someone else's token without their
 
 Follow [REMOTE_DEPLOYMENT.md](REMOTE_DEPLOYMENT.md) for publishing that runs continuously, and [VIDEO_EDITOR.md](VIDEO_EDITOR.md) for video editing.
 
+While signed in, opening `/` takes you to the dashboard. **Deconectare** ends the session and returns you to the public page. If your session expires inside the studio, sign in again to continue.
+
+Use **Settings** to check the Instagram profile, Cloudinary configuration and last successful scheduler run. In **Automation**, select **Salvează** to apply changes or **Anulează** to discard them. Turning off Autopilot pauses automated feed publishing. Pending Stories are processed separately.
+
 ## Public tools
 
 Visitors can open these pages without a studio password.

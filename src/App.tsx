@@ -1,5 +1,8 @@
 import { CalendarDays, ChevronLeft, ChevronRight, List, Plus } from 'lucide-react';
 import './calendar.css';
+import './overview.css';
+import { VideoProjectLink } from './VideoProjectLink';
+import type { Page, StudioRoute } from './routes';
 import { Select } from './Select';
 import Analytics from './Analytics';
 import { Icon } from './video-editor/Icon';
@@ -13,15 +16,6 @@ const VideoEditor = lazy(() => import('./video-editor/VideoEditor'));
 
 type Format = 'post' | 'reel';
 type Status = 'scheduled' | 'publishing' | 'published' | 'failed';
-type Page =
-  | 'overview'
-  | 'planner'
-  | 'studio'
-  | 'library'
-  | 'analytics'
-  | 'settings'
-  | 'calendar'
-  | 'automation';
 type StoryState = {
   status: 'pending' | 'publishing' | 'published' | 'failed';
   mediaUrl?: string;
@@ -93,6 +87,7 @@ type Dashboard = {
   account: { connected: boolean; username: string; accountType: string };
   branding: { name: string; username: string };
   publishingReady: boolean;
+  cloudinaryConfigured: boolean;
   automation: {
     configured: boolean;
     lastRun: null | { status: string; lastSuccessAt?: string; lastError?: string };
@@ -209,6 +204,7 @@ const initialDashboard: Dashboard = {
   account: { connected: false, username: 'silentforward', accountType: 'BUSINESS' },
   branding: { name: 'Silent Forward', username: 'silentforward' },
   publishingReady: false,
+  cloudinaryConfigured: false,
   automation: { configured: false, lastRun: null },
   posts: [],
   settings: {
@@ -246,8 +242,8 @@ const pageMeta: Record<
   overview: {
     label: 'Overview',
     eyebrow: 'Workspace',
-    title: 'O privire de ansamblu',
-    description: 'Conținutul tău, în ritmul potrivit.',
+    title: 'Planul de azi',
+    description: '',
   },
   planner: {
     label: 'Content',
@@ -283,19 +279,15 @@ const pageMeta: Record<
     label: 'Automation',
     eyebrow: 'Publishing',
     title: 'Automatizare',
-    description: 'Un ritm constant. Controlul rămâne la tine.',
+    description: 'Alege când se publică postările și câte zile pregătești în avans.',
   },
   settings: {
     label: 'Settings',
     eyebrow: 'Workspace',
     title: 'Setări și conexiuni',
-    description: 'Contul tău și serviciile care țin lucrurile în mișcare.',
+    description: 'Verifică accesul la Instagram și serviciile folosite pentru publicare.',
   },
 };
-function currentPage(): Page {
-  const value = location.hash.slice(1);
-  return Object.prototype.hasOwnProperty.call(pageMeta, value) ? (value as Page) : 'overview';
-}
 function useQueryPreference(key: string, fallback: string) {
   const [value, setValue] = useState(
     () => new URLSearchParams(location.search).get(key) || fallback,
@@ -403,12 +395,15 @@ function formatDate(value?: string, options: Intl.DateTimeFormatOptions = {}) {
     ...options,
   }).format(new Date(value));
 }
+const localDateKey = new Intl.DateTimeFormat('sv-SE', {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+const localClock = new Intl.DateTimeFormat('ro-RO', { hour: '2-digit', minute: '2-digit' });
+const localDay = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long' });
 function dateKey(value: string) {
-  return new Intl.DateTimeFormat('sv-SE', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date(value));
+  return localDateKey.format(new Date(value));
 }
 async function responseJson(response: Response) {
   const result = await response.json().catch(() => ({}));
@@ -756,10 +751,15 @@ function VisualPreview({
   );
 }
 
-function DashboardApp({ onLogout }: { onLogout: () => void }) {
+type DashboardProps = {
+  page: Page;
+  onLogout: () => void;
+  onSessionExpired: () => void;
+};
+
+function DashboardApp({ page, onLogout, onSessionExpired }: DashboardProps) {
   const [refreshingReels, setRefreshingReels] = useState(false);
   const [data, setData] = useState<Dashboard>(initialDashboard);
-  const [page, setPage] = useState<Page>(currentPage);
   const [draft, setDraft] = useState<Draft>(initialDraft);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
@@ -779,7 +779,7 @@ function DashboardApp({ onLogout }: { onLogout: () => void }) {
   async function refresh() {
     try {
       const response = await fetch('/api/dashboard');
-      if (response.status === 401) return onLogout();
+      if (response.status === 401) return onSessionExpired();
       setData({ ...initialDashboard, ...(await responseJson(response)) });
     } catch (reason) {
       setNotice(reason instanceof Error ? reason.message : 'Serverul nu este disponibil.');
@@ -801,24 +801,33 @@ function DashboardApp({ onLogout }: { onLogout: () => void }) {
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, []);
-  useEffect(() => {
-    const handler = () => setPage(currentPage());
-    addEventListener('hashchange', handler);
-    return () => removeEventListener('hashchange', handler);
-  }, []);
   const go = (next: Page) => {
     setMobileNav(false);
     location.hash = next;
-    setPage(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   const scheduled = data.posts.filter((post) => post.status === 'scheduled'),
     published = data.posts.filter((post) => post.status === 'published'),
     nextPost = scheduled[0];
   const automationHealthy = Boolean(
+    data.automation.lastRun?.status !== 'failed' &&
     data.automation.lastRun?.lastSuccessAt &&
     Date.now() - new Date(data.automation.lastRun.lastSuccessAt).getTime() < 90 * 60_000,
   );
+  const setupReady = data.publishingReady && data.account.connected;
+  const automationActive = automationHealthy && setupReady && data.settings.autopilot;
+  const automationLabel =
+    data === initialDashboard
+      ? 'Stare indisponibilă'
+      : !data.settings.autopilot
+        ? 'Autopilot oprit'
+        : automationActive
+          ? 'Automatizare activă'
+          : 'Necesită atenție';
+  const today = dateKey(new Date().toISOString());
+  const reelCount = scheduled.filter((post) => post.format === 'reel').length;
+  const postCount = scheduled.length - reelCount;
+  const remainingToday = scheduled.filter((post) => dateKey(post.scheduledFor) === today).length;
   const recentDays = useMemo(
     () =>
       Array.from({ length: 7 }, (_, index) => {
@@ -832,7 +841,7 @@ function DashboardApp({ onLogout }: { onLogout: () => void }) {
             .length,
         };
       }),
-    [data.posts],
+    [data.posts, today],
   );
   const maxDaily = Math.max(1, ...recentDays.map((day) => day.count));
   async function createPost(event: FormEvent) {
@@ -872,19 +881,18 @@ function DashboardApp({ onLogout }: { onLogout: () => void }) {
     }
   }
   async function updateSettings(values: Partial<Dashboard['settings']>) {
-    setData((current) => ({ ...current, settings: { ...current.settings, ...values } }));
-    try {
-      await responseJson(
-        await fetch('/api/settings', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(values),
-        }),
-      );
-      await refresh();
-    } catch (reason) {
-      setNotice(reason instanceof Error ? reason.message : 'Setările nu au putut fi salvate.');
+    const response = await fetch('/api/settings', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(values),
+    });
+    if (response.status === 401) {
+      onSessionExpired();
+      return;
     }
+    const settings = await responseJson(response);
+    setData((current) => ({ ...current, settings: { ...current.settings, ...settings } }));
+    await refresh();
   }
   async function action(url: string, method = 'POST', success = 'Gata.') {
     setNotice('Se procesează…');
@@ -1023,8 +1031,13 @@ function DashboardApp({ onLogout }: { onLogout: () => void }) {
     await action('/api/queue/rebuild', 'POST', 'Calendarul automat a fost reconstruit.');
   }
   async function logout() {
-    await fetch('/api/auth/logout', { method: 'POST' });
-    onLogout();
+    try {
+      const response = await fetch('/api/auth/logout', { method: 'POST' });
+      if (response.status !== 204) throw new Error();
+      onLogout();
+    } catch {
+      setNotice('Deconectarea nu a reușit. Verifică conexiunea și încearcă din nou.');
+    }
   }
   const meta = pageMeta[page];
   const startCreate = (format: Format) => {
@@ -1124,14 +1137,9 @@ function DashboardApp({ onLogout }: { onLogout: () => void }) {
           </div>
         </nav>
         <div className="sidebar-bottom">
-          <div
-            className="sidebar-status"
-            title={automationHealthy ? 'Automatizarea este activă' : 'Verifică automatizarea'}
-          >
-            <i className={automationHealthy ? 'online' : ''} />
-            <span className="nav-label">
-              {automationHealthy ? 'Automatizare activă' : 'Necesită atenție'}
-            </span>
+          <div className="sidebar-status" title={automationLabel}>
+            <i className={automationActive ? 'online' : ''} />
+            <span className="nav-label">{automationLabel}</span>
           </div>
           <div className="account-card">
             <span className="avatar">SF</span>
@@ -1201,9 +1209,27 @@ function DashboardApp({ onLogout }: { onLogout: () => void }) {
         <main className="dashboard-main">
           <header className="page-header">
             <div>
-              <p className="eyebrow">{meta.eyebrow}</p>
+              <p className="eyebrow">
+                {page === 'overview'
+                  ? new Intl.DateTimeFormat('ro-RO', { dateStyle: 'full' }).format(new Date())
+                  : meta.eyebrow}
+              </p>
               <h1>{meta.title}</h1>
-              <p>{meta.description}</p>
+              {page === 'overview' ? (
+                <p>
+                  {dashboardLoading
+                    ? 'Se încarcă programul…'
+                    : data === initialDashboard
+                      ? 'Program indisponibil.'
+                      : remainingToday === 0
+                        ? 'Nu mai ai nimic programat pentru azi.'
+                        : remainingToday === 1
+                          ? 'Mai ai o publicare programată pentru azi.'
+                          : `Mai ai ${remainingToday} publicări programate pentru azi.`}
+                </p>
+              ) : (
+                meta.description && <p>{meta.description}</p>
+              )}
             </div>
             <div className="header-actions">
               {page === 'overview' && (
@@ -1228,72 +1254,86 @@ function DashboardApp({ onLogout }: { onLogout: () => void }) {
           )}
           {dashboardLoading ? (
             <DashboardSkeleton />
+          ) : data === initialDashboard ? (
+            <EmptyState
+              title="Nu am putut încărca datele contului"
+              description="Verifică conexiunea și încearcă din nou."
+              action={
+                <button
+                  className="secondary"
+                  onClick={() => {
+                    setNotice('');
+                    setDashboardLoading(true);
+                    void refresh();
+                  }}
+                >
+                  Reîncearcă
+                </button>
+              }
+            />
           ) : (
             <>
               {page === 'overview' && (
                 <>
-                  <section
-                    className={`system-banner ${automationHealthy && data.publishingReady ? 'healthy' : 'warning'}`}
-                  >
+                  <section className={`system-banner ${automationActive ? 'healthy' : 'warning'}`}>
                     <div>
                       <span className="pulse-dot" />
-                      <strong>
-                        {automationHealthy && data.publishingReady
-                          ? 'Feed + Stories publicate automat'
-                          : 'Configurarea are nevoie de atenție'}
-                      </strong>
+                      <strong>{automationLabel}</strong>
                       <p>
-                        {automationHealthy
-                          ? `Ultima verificare: ${formatDate(data.automation.lastRun?.lastSuccessAt)}`
-                          : data.automation.lastRun?.lastError || 'Workerul nu a răspuns recent.'}
+                        {!data.settings.autopilot
+                          ? 'Publicarea automată în feed este în pauză.'
+                          : !setupReady
+                            ? 'Verifică setările Instagram și Cloudinary.'
+                            : automationHealthy
+                              ? `Ultima verificare la ${formatDate(data.automation.lastRun?.lastSuccessAt)}`
+                              : data.automation.lastRun?.lastError ||
+                                'Nu există o verificare recentă a programului.'}
                       </p>
                     </div>
-                    <button className="text-link" onClick={() => go('automation')}>
+                    <button
+                      className="text-link"
+                      onClick={() =>
+                        go(!setupReady && data.settings.autopilot ? 'settings' : 'automation')
+                      }
+                    >
                       Gestionează <Icon name="chevron" size={14} />
                     </button>
                   </section>
                   <section className="metrics">
                     <Metric
+                      icon="calendar"
                       label="Programate"
                       value={data.stats.scheduled}
-                      detail="în coada remote"
-                      trend={`${scheduled.filter((post) => post.format === 'reel').length} Reel-uri`}
+                      detail={`${reelCount} ${reelCount === 1 ? 'Reel' : 'Reels'} · ${postCount} ${postCount === 1 ? 'postare' : 'postări'}`}
                     />
                     <Metric
+                      icon="check"
                       label="Publicate"
                       value={data.stats.published}
-                      detail={`${data.stats.storiesPublished} Stories promo`}
-                      trend="Feed + Story"
+                      detail={`+ ${data.stats.storiesPublished} ${data.stats.storiesPublished === 1 ? 'Story' : 'Stories'}`}
                     />
                     <Metric
+                      icon="info"
                       label="Erori"
                       value={data.stats.failed + data.stats.storiesFailed}
-                      detail={
-                        data.stats.storiesFailed
-                          ? `${data.stats.storiesFailed} la Story`
-                          : 'feed și stories curate'
-                      }
-                      trend={data.stats.failed + data.stats.storiesFailed ? 'Verifică' : 'Curat'}
+                      detail={`${data.stats.failed} în feed · ${data.stats.storiesFailed} la Stories`}
                     />
                     <Metric
+                      icon="clock"
                       label="Următoarea"
-                      value={
-                        nextPost
-                          ? formatDate(nextPost.scheduledFor, { day: '2-digit', month: 'short' })
-                          : '—'
-                      }
+                      value={nextPost ? localClock.format(new Date(nextPost.scheduledFor)) : '—'}
                       detail={
                         nextPost
-                          ? `${nextPost.format === 'reel' ? 'Reel' : 'Postare'} · ${formatDate(nextPost.scheduledFor, { hour: '2-digit', minute: '2-digit' }).split(',').at(-1)}`
-                          : 'coadă goală'
+                          ? `${nextPost.format === 'reel' ? 'Reel' : 'Postare'} · ${localDay.format(new Date(nextPost.scheduledFor))}`
+                          : 'Nimic programat'
                       }
-                      trend="Auto"
                     />
                   </section>
                   <section className="overview-grid">
+                    <VideoProjectLink />
                     <div className="panel">
                       <SectionHead
-                        eyebrow="NEXT UP"
+                        eyebrow="Program"
                         title="Urmează în calendar"
                         action={
                           <button className="text-link" onClick={() => go('planner')}>
@@ -1302,19 +1342,26 @@ function DashboardApp({ onLogout }: { onLogout: () => void }) {
                         }
                       />
                       <div className="pipeline">
-                        {scheduled.slice(0, 6).map((post, index) => (
+                        {scheduled.slice(0, 6).map((post) => (
                           <button key={post.id} onClick={() => openEditor(post)}>
-                            <span className="slot-index">{String(index + 1).padStart(2, '0')}</span>
+                            <time className="slot-index" dateTime={post.scheduledFor}>
+                              {localClock.format(new Date(post.scheduledFor))}
+                            </time>
                             <span className={`format-icon ${post.format}`}>
                               <Icon name={post.format === 'reel' ? 'video' : 'image'} />
                             </span>
                             <span>
                               <strong>{post.quote}</strong>
                               <small>
-                                {formatDate(post.scheduledFor)} · {post.design.template} · + Story
+                                {dateKey(post.scheduledFor) === today
+                                  ? 'Azi'
+                                  : localDay.format(new Date(post.scheduledFor))}
+                                {' · '}
+                                {post.format === 'reel' ? 'Reel' : 'Postare'} ·{' '}
+                                {post.design.template}
                               </small>
                             </span>
-                            <i className="mini-accent" style={{ background: post.accent }} />
+                            <Icon name="chevron" size={15} />
                           </button>
                         ))}
                         {!scheduled.length && (
@@ -1331,14 +1378,12 @@ function DashboardApp({ onLogout }: { onLogout: () => void }) {
                       </div>
                     </div>
                     <div className="panel">
-                      <SectionHead eyebrow="7 DAYS" title="Ritmul publicărilor" />
+                      <SectionHead eyebrow="Ultimele 7 zile" title="Ritmul publicărilor" />
                       <div className="bar-chart">
                         {recentDays.map((day) => (
                           <div key={day.key}>
                             <span className="bar-track">
-                              <i
-                                style={{ height: `${Math.max(8, (day.count / maxDaily) * 100)}%` }}
-                              />
+                              <i style={{ height: `${(day.count / maxDaily) * 100}%` }} />
                             </span>
                             <strong>{day.count}</strong>
                             <small>{day.label}</small>
@@ -1396,7 +1441,7 @@ function DashboardApp({ onLogout }: { onLogout: () => void }) {
                   posts={data.posts}
                   onPreview={openPreview}
                   onCreate={(scheduledFor) => {
-                    setDraft(current => ({ ...current, scheduledFor, format: 'reel' }));
+                    setDraft((current) => ({ ...current, scheduledFor, format: 'reel' }));
                     go('studio');
                   }}
                 />
@@ -1494,18 +1539,18 @@ function Metric({
   label,
   value,
   detail,
-  trend,
+  icon,
 }: {
   label: string;
   value: string | number;
   detail: string;
-  trend: string;
+  icon: string;
 }) {
   return (
     <article>
       <div>
         <span>{label}</span>
-        <em>{trend}</em>
+        <Icon name={icon} size={17} />
       </div>
       <strong>{value}</strong>
       <small>{detail}</small>
@@ -2362,6 +2407,113 @@ function Library({
   );
 }
 
+type SaveSettings = (values: Partial<Dashboard['settings']>) => Promise<void>;
+
+function AutomationForm({
+  settings,
+  onUpdate,
+}: {
+  settings: Dashboard['settings'];
+  onUpdate: SaveSettings;
+}) {
+  const [draft, setDraft] = useState<{
+    autopilot?: boolean;
+    queueDays?: string;
+    postTime?: string;
+  }>({});
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState('');
+  const autopilot = draft.autopilot ?? settings.autopilot;
+  const queueDays = draft.queueDays ?? String(settings.queueDays);
+  const postTime = draft.postTime ?? settings.postTime;
+  const changes: Partial<Dashboard['settings']> = {};
+  if (autopilot !== settings.autopilot) changes.autopilot = autopilot;
+  if (Number(queueDays) !== settings.queueDays) changes.queueDays = Number(queueDays);
+  if (postTime !== settings.postTime) changes.postTime = postTime;
+  const dirty = Object.keys(changes).length > 0;
+
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    if (!dirty || saving) return;
+    setSaving(true);
+    try {
+      await onUpdate(changes);
+      setDraft({});
+      setMessage('Setările au fost salvate.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Nu am putut salva setările.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form className="automation-form" onSubmit={save} onChange={() => setMessage('')}>
+      <fieldset disabled={saving}>
+        <label className="setting-row">
+          <span>
+            <strong>Autopilot</strong>
+            <small>
+              Generează și publică automat în feed. Story-urile în așteptare se procesează separat.
+            </small>
+          </span>
+          <input
+            type="checkbox"
+            checked={autopilot}
+            onChange={(event) => setDraft({ ...draft, autopilot: event.target.checked })}
+          />
+        </label>
+        <label className="setting-row">
+          <span>
+            <strong>Zile pregătite în avans</strong>
+            <small>Alege între 3 și 30 de zile.</small>
+          </span>
+          <input
+            type="number"
+            min="3"
+            max="30"
+            required
+            value={queueDays}
+            onChange={(event) => setDraft({ ...draft, queueDays: event.target.value })}
+          />
+        </label>
+        <label className="setting-row">
+          <span>
+            <strong>Ora postărilor statice</strong>
+            <small>Programările existente își păstrează ora.</small>
+          </span>
+          <input
+            type="time"
+            required
+            value={postTime}
+            onChange={(event) => setDraft({ ...draft, postTime: event.target.value })}
+          />
+        </label>
+        <div className="settings-actions">
+          <span role="status">
+            {saving ? 'Se salvează…' : message || (dirty ? 'Modificări nesalvate' : '')}
+          </span>
+          {dirty && (
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
+                setDraft({});
+                setMessage('');
+              }}
+            >
+              Anulează
+            </button>
+          )}
+          <button type="submit" className="primary" disabled={!dirty || saving}>
+            Salvează
+          </button>
+        </div>
+      </fieldset>
+    </form>
+  );
+}
+
 function Settings({
   section,
   data,
@@ -2373,7 +2525,7 @@ function Settings({
 }: {
   data: Dashboard;
   automationHealthy: boolean;
-  onUpdate: (values: Partial<Dashboard['settings']>) => void;
+  onUpdate: SaveSettings;
   onRebuild: () => void;
   onRefresh: () => void;
   refreshing: boolean;
@@ -2381,23 +2533,18 @@ function Settings({
 }) {
   return (
     <section className="settings-layout">
-      <aside className="settings-intro">
-        <h2>{section === 'automation' ? 'Publică în ritmul tău' : 'Totul conectat'}</h2>
-        <p>
-          {section === 'automation'
-            ? 'Controlează planul editorial și coada de conținut.'
-            : 'Verifică starea contului și a conexiunilor existente.'}
-        </p>
-      </aside>
-      <div className="settings-grid">
-        {section === 'automation' && (
-          <div className="panel">
-            <SectionHead eyebrow="EDITORIAL CADENCE" title="Planul automat" />
+      <aside className="panel settings-intro">
+        {section === 'automation' ? (
+          <>
+            <SectionHead eyebrow="Program" title="Ritmul publicărilor" />
+            <p>
+              <Icon name="clock" size={15} /> {data.settings.timezone}
+            </p>
             <div className="cadence-card">
               <div>
                 <span>Reels</span>
                 <strong>{data.contentPlan.reelsPerDay} / zi</strong>
-                <small>Focus principal</small>
+                <small>Orele de publicare</small>
               </div>
               <div className="time-pills">
                 {data.contentPlan.reelTimes.map((time) => (
@@ -2409,7 +2556,7 @@ function Settings({
               <div>
                 <span>Postări</span>
                 <strong>{data.contentPlan.postsPerWeek} / săptămână</strong>
-                <small>Conținut suport</small>
+                <small>La {data.settings.postTime}</small>
               </div>
               <div className="time-pills">
                 {data.contentPlan.postWeekdays.map((day) => (
@@ -2421,57 +2568,56 @@ function Settings({
               <div>
                 <span>Stories promo</span>
                 <strong>După fiecare publicare</strong>
-                <small>Format vertical 9:16 · retry separat</small>
+                <small>Format vertical 9:16</small>
               </div>
               <div className="time-pills">
-                <span>100% AUTO</span>
+                <span>Automat</span>
               </div>
             </div>
             <div className="cadence-card growth-cadence">
               <div>
                 <span>Growth Engine</span>
-                <strong>Explore 25% · Exploit 75%</strong>
-                <small>Învață din watch time, shares și saves</small>
+                <strong>25% explorare · 75% optimizare</strong>
+                <small>Durata vizionării, distribuiri și salvări</small>
               </div>
               <div className="time-pills">
                 <span>v{data.contentPlan.growthStrategy}</span>
               </div>
             </div>
-            <label className="setting-row">
-              <span>
-                <strong>Autopilot</strong>
-                <small>Supabase verifică programul în fiecare minut.</small>
-              </span>
-              <input
-                type="checkbox"
-                checked={data.settings.autopilot}
-                onChange={(e) => onUpdate({ autopilot: e.target.checked })}
-              />
-            </label>
-            <label className="setting-row">
-              <span>
-                <strong>Orizontul cozii</strong>
-                <small>Câte zile sunt pregătite în avans.</small>
-              </span>
-              <input
-                type="number"
-                min="3"
-                max="30"
-                value={data.settings.queueDays}
-                onChange={(e) => onUpdate({ queueDays: Number(e.target.value) })}
-              />
-            </label>
-            <label className="setting-row">
-              <span>
-                <strong>Ora postărilor statice</strong>
-                <small>Marți și sâmbătă.</small>
-              </span>
-              <input
-                type="time"
-                value={data.settings.postTime}
-                onChange={(e) => onUpdate({ postTime: e.target.value })}
-              />
-            </label>
+          </>
+        ) : (
+          <>
+            <SectionHead eyebrow="Cont Instagram" title={`@${data.account.username}`} />
+            <p>
+              {data.account.accountType} · {data.settings.timezone}
+            </p>
+            <div className="cadence-card">
+              <div>
+                <span>Publicare în feed</span>
+                <strong>{data.settings.autopilot ? 'Autopilot pornit' : 'Autopilot oprit'}</strong>
+                <small>Planificare pentru {data.settings.queueDays} zile</small>
+              </div>
+              <Icon name="calendar" />
+            </div>
+            <div className="cadence-card">
+              <div>
+                <span>Rezultate Instagram</span>
+                <strong>{data.stats.insightsCollected} materiale analizate</strong>
+                <small>Scor mediu de creștere · {data.stats.averageGrowthScore}</small>
+              </div>
+              <Icon name="chart" />
+            </div>
+            <a className="text-link" href="#analytics">
+              Vezi rezultatele <Icon name="chevron" size={14} />
+            </a>
+          </>
+        )}
+      </aside>
+      <div className="settings-grid">
+        {section === 'automation' && (
+          <div className="panel">
+            <SectionHead eyebrow="Automatizare" title="Planul automat" />
+            <AutomationForm settings={data.settings} onUpdate={onUpdate} />
             <details className="advanced-settings">
               <summary>Administrarea cozii</summary>
               <button className="secondary" disabled={refreshing} onClick={onRefresh}>
@@ -2492,53 +2638,65 @@ function Settings({
         )}
         {section === 'settings' && (
           <div className="panel">
-            <SectionHead eyebrow="SYSTEM" title="Conexiuni și siguranță" />
+            <SectionHead eyebrow="Publicare" title="Starea serviciilor" />
             <div className="connection-list">
               <Connection
                 name="Instagram Business"
                 ok={data.account.connected}
-                detail={`@${data.account.username}`}
+                status="Conectat"
+                detail={
+                  data.account.connected
+                    ? `Profilul @${data.account.username} este accesibil.`
+                    : 'Nu am putut verifica profilul Instagram.'
+                }
               />
               <Connection
-                name="Growth Insights"
-                ok={data.publishingReady}
-                detail={`${data.stats.insightsCollected} materiale măsurate · scor ${data.stats.averageGrowthScore}`}
+                name="Cloudinary"
+                ok={data.cloudinaryConfigured}
+                status="Configurat"
+                detail={
+                  data.cloudinaryConfigured
+                    ? 'Datele de configurare pentru imagini și video sunt prezente.'
+                    : 'Lipsesc datele de configurare pentru stocarea media.'
+                }
               />
               <Connection
-                name="Story autopilot"
-                ok={data.contentPlan.storyAfterEveryPublication}
-                detail="Promo după fiecare Reel și postare"
-              />
-              <Connection
-                name="Vercel publisher"
-                ok={data.publishingReady}
-                detail="Randare serverless"
-              />
-              <Connection
-                name="Supabase scheduler"
+                name="Programator Supabase"
                 ok={automationHealthy}
-                detail="Verificare la fiecare minut"
+                status="Activ"
+                detail={
+                  data.automation.lastRun?.lastSuccessAt
+                    ? `Ultima rulare reușită la ${formatDate(data.automation.lastRun.lastSuccessAt)}`
+                    : 'Nu există o rulare reușită înregistrată.'
+                }
               />
               <Connection
-                name="Cloudinary CDN"
-                ok={data.publishingReady}
-                detail="Video și imagini publice"
+                name="Story după publicare"
+                ok={data.contentPlan.storyAfterEveryPublication}
+                status="Activat"
+                detail="Planul include un Story pentru fiecare Reel și postare."
               />
             </div>
-            <div className="license-card">
-              <strong>Soundscape-uri originale</strong>
-              <p>
-                Piesele incluse sunt generate de aplicație și evită problemele de copyright. Muzica
-                comercială nu este copiată fără licență.
-              </p>
-            </div>
+            <a className="secondary" href="#automation">
+              <Icon name="settings" size={16} /> Configurează automatizarea
+            </a>
           </div>
         )}
       </div>
     </section>
   );
 }
-function Connection({ name, ok, detail }: { name: string; ok: boolean; detail: string }) {
+function Connection({
+  name,
+  ok,
+  detail,
+  status,
+}: {
+  name: string;
+  ok: boolean;
+  detail: string;
+  status: string;
+}) {
   return (
     <div>
       <i className={ok ? 'ok' : ''} />
@@ -2546,7 +2704,7 @@ function Connection({ name, ok, detail }: { name: string; ok: boolean; detail: s
         <strong>{name}</strong>
         <small>{detail}</small>
       </span>
-      <em>{ok ? 'Connected' : 'Check'}</em>
+      <em className={`status ${ok ? 'published' : 'publishing'}`}>{ok ? status : 'Verifică'}</em>
     </div>
   );
 }
@@ -2782,31 +2940,19 @@ function EditModal({
   );
 }
 
-function App() {
-  const [session, setSession] = useState<'loading' | 'authenticated' | 'anonymous'>('loading');
-  useEffect(() => {
-    fetch('/api/auth/session')
-      .then((response) => response.json())
-      .then((result) => setSession(result.authenticated ? 'authenticated' : 'anonymous'))
-      .catch(() => setSession('anonymous'));
-  }, []);
-  if (session === 'loading')
-    return (
-      <main className="splash">
-        <div className="brand">
-          <span>SF</span>
-          <strong>Silent Forward</strong>
-        </div>
-      </main>
-    );
-  if (session === 'anonymous') return <Login onAuthenticated={() => setSession('authenticated')} />;
-  if (window.location.pathname.replace(/\/$/, '') === '/video-editor')
+type AppProps = Omit<DashboardProps, 'page'> & {
+  route: StudioRoute;
+  authenticated: boolean;
+  onAuthenticated: () => void;
+};
+
+export default function App({ route, authenticated, onAuthenticated, ...dashboard }: AppProps) {
+  if (!authenticated) return <Login onAuthenticated={onAuthenticated} />;
+  if (route === 'video-editor')
     return (
       <Suspense fallback={<main className="splash">Opening Video Editor…</main>}>
         <VideoEditor />
       </Suspense>
     );
-  return <DashboardApp onLogout={() => setSession('anonymous')} />;
+  return <DashboardApp page={route} {...dashboard} />;
 }
-
-export default App;

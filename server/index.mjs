@@ -285,6 +285,7 @@ app.get('/api/dashboard', async (_request, response) => {
     account,
     branding: { name: brandName, username: brandUsername },
     publishingReady: cloudinaryConfigured() && instagramConfigured(),
+    cloudinaryConfigured: cloudinaryConfigured(),
     automation: {
       configured: Boolean(process.env.SCHEDULER_SECRET),
       lastRun: workerState,

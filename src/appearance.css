@@ -266,7 +266,6 @@ select:focus-visible {
 .template-library-card,
 .table-wrap,
 .soundscape-preview,
-.license-card,
 .empty-state {
   background: var(--surface);
   border-color: var(--line);
@@ -334,10 +333,6 @@ tbody tr:hover {
 .large-chart i,
 .ranking b {
   background: color-mix(in srgb, var(--brand-accent) 60%, var(--surface));
-}
-
-.bar-chart > div:nth-last-child(2) i {
-  background: var(--brand-accent);
 }
 
 .bar-chart strong,
@@ -718,5 +713,86 @@ td {
 @media (prefers-reduced-motion: reduce) {
   .floating-menu {
     animation: none;
+  }
+}
+
+.settings-layout {
+  grid-template-columns: minmax(280px, 0.72fr) minmax(0, 1.28fr);
+  gap: 24px;
+  max-width: 1160px;
+}
+.settings-intro h2 {
+  overflow-wrap: anywhere;
+}
+.settings-intro p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.settings-intro svg,
+.advanced-settings summary {
+  color: var(--accent);
+}
+.settings-intro .text-link,
+.connection-list + .secondary {
+  margin-top: 20px;
+}
+.settings-layout .section-heading {
+  margin-bottom: 8px;
+}
+.settings-layout .cadence-card:last-child {
+  border: 0;
+  padding-bottom: 0;
+}
+.settings-layout :is(.setting-row, .cadence-card, .connection-list) small,
+.settings-layout .settings-note {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.settings-layout :is(.setting-row, .connection-list) strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.settings-layout .secondary {
+  white-space: normal;
+}
+.automation-form fieldset,
+.connection-list span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.settings-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+.settings-actions span {
+  flex: 1 1 130px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.settings-layout .advanced-settings {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 1100px) {
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings-grid {
+    grid-row: 1;
+  }
+}
+@media (max-width: 560px) {
+  .settings-layout .panel {
+    padding: 17px;
+  }
+  .setting-row {
+    gap: 10px;
+  }
+  .settings-actions span {
+    flex-basis: 100%;
   }
 }

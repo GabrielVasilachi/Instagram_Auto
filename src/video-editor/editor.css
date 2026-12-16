@@ -164,13 +164,22 @@
   background: #ffffff;
   z-index: 3;
 }
-.ve-back {
+.ve-app .ve-back {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 30px;
-  color: #697386 !important;
+  gap: 6px;
+  padding: 0 10px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.ve-app .ve-back:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 .ve-brand {
   display: flex;
@@ -1535,7 +1544,11 @@
   .ve-header {
     padding: 0 8px;
   }
+  .ve-project-title {
+    min-width: 0;
+  }
   .ve-project-title input {
+    max-width: 100%;
     width: 106px !important;
     font-size: 10px !important;
   }
@@ -1655,8 +1668,15 @@
     font-size: 7px;
     padding: 0 8px;
   }
-  .ve-back {
-    width: 22px;
+  .ve-brand {
+    display: none;
+  }
+  .ve-app .ve-back {
+    width: 34px;
+    padding: 0;
+  }
+  .ve-back span {
+    display: none;
   }
   .ve-header-actions {
     gap: 0;
