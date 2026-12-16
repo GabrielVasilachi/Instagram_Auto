@@ -1,4 +1,4 @@
-import { seriesFor } from './follower-series.mjs';
+import { followerSeries, seriesKey } from './follower-series.mjs';
 import { brandUsername } from './branding.mjs';
 
 export const REEL_TIMES = ['09:00', '15:30', '21:00'];
@@ -21,35 +21,22 @@ export const CONTENT_PILLARS = [
 ];
 
 const questions = {
-  discipline: ['Which little ritual would you keep on a busy day?', 'Who taught you a habit you still love?'],
-  focus: ['What helped you pay attention today?', 'Where do you go for a quiet minute?'],
-  resilience: ['Who made a hard day gentler for you?', 'What made it easier to try again?'],
-  'self-respect': ['What did you make time for this week?', 'Which small kindness did you give yourself?'],
-  courage: ['When did someone make a first try easier?', 'What would you love to try with a friend?'],
-  growth: ['What small moment would you keep from today?', 'Which everyday kindness has stayed with you?'],
-  'quiet-confidence': ['Which little win are you quietly proud of?', 'Who noticed something you had overlooked?'],
-  purpose: ['What would you happily make time for again?', 'Which part of your day felt most like you?'],
+  focus: ['Which ordinary day would you visit again?', 'Who came to mind while you read this?', 'What sound takes you home?'],
+  discipline: ['What keeps you going on the long nights?', 'Who are you doing this for?', 'What are you building in the hours nobody sees?'],
+  resilience: ['Who stayed when things got hard?', 'Who could use a call tonight?', 'When did you last feel understood?'],
 };
 
 const pillarHashtags = {
-  discipline: '#discipline #consistency #dailyhabits #selfmastery #motivation',
-  focus: '#focus #deepwork #mentalclarity #productivity #mindset',
-  resilience: '#resilience #keepgoing #mentalstrength #personalgrowth #motivation',
-  'self-respect': '#selfrespect #selfworth #boundaries #confidence #mindset',
-  courage: '#courage #fearlessmindset #takeaction #growthmindset #motivation',
-  growth: '#personalgrowth #progress #growthmindset #betterself #motivation',
-  'quiet-confidence': '#quietconfidence #confidence #selfbelief #innerstrength #mindset',
-  purpose: '#purpose #direction #intentionality #focus #personaldevelopment',
+  focus: '#nostalgia #memories',
+  discipline: '#quietprogress #discipline',
+  resilience: '#youarenotalone #friendship',
 };
 
 export function captionFor(quote, format, cursor, growth = {}) {
-  const pillar = growth.pillar || 'growth';
-  const prompts = questions[pillar] || questions.growth;
-  const context = prompts[cursor % prompts.length];
-  const hashtags = (pillarHashtags[pillar] || pillarHashtags.growth)
-    .split(' ')
-    .slice(0, 2)
-    .join(' ');
-  const series = seriesFor(pillar);
+  const pillar = seriesKey(growth.pillar);
+  const series = followerSeries[pillar];
+  const prompts = questions[pillar];
+  const context = prompts[Math.floor(cursor / 3) % prompts.length];
+  const hashtags = pillarHashtags[pillar];
   return `${quote}\n\n${context}\n\nFollow @${brandUsername} for ${series.promise}.\n\n${hashtags} #${brandUsername.replace(/\./g, '')}`;
 }

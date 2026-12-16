@@ -267,7 +267,6 @@ select:focus-visible {
 .table-wrap,
 .soundscape-preview,
 .license-card,
-.calendar-agenda,
 .empty-state {
   background: var(--surface);
   border-color: var(--line);
@@ -463,8 +462,7 @@ td {
 .cadence-card span,
 .cadence-card small,
 .setting-row small,
-.connection-list small,
-.agenda-item time {
+.connection-list small {
   color: var(--muted);
 }
 
@@ -508,74 +506,6 @@ td {
 .growth-signals,
 .content-card-body .row-actions {
   border-color: var(--line);
-}
-
-.calendar-day,
-.calendar-weekday,
-.calendar-grid,
-.calendar-event,
-.agenda-item {
-  border-color: var(--line);
-}
-
-.calendar-day,
-.calendar-event,
-.agenda-item,
-.calendar-toolbar {
-  background-color: var(--surface);
-  color: var(--ink);
-}
-
-.calendar-scroll,
-.calendar-weekday {
-  background: var(--surface);
-  color: var(--muted);
-}
-
-.calendar-day .day-number {
-  color: var(--muted);
-}
-
-.calendar-day.today .day-number {
-  background: var(--brand-accent);
-  color: #fff;
-}
-
-.calendar-day.selected {
-  box-shadow: inset 0 0 0 1px var(--focus);
-}
-
-.calendar-agenda h3,
-.agenda-item svg {
-  color: var(--muted);
-}
-
-:root[data-theme='dark'] .calendar-event {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-:root[data-theme='dark'] .calendar-event.published {
-  background: #294639;
-  color: #aee0c2;
-}
-
-:root[data-theme='dark'] .calendar-event.failed {
-  background: #49312e;
-  color: #f0b9ac;
-}
-
-:root[data-theme='dark'] .calendar-event.publishing {
-  background: #4d422b;
-  color: #f2d69a;
-}
-
-.calendar-day.outside {
-  background: var(--surface-soft);
-}
-
-.calendar-day.selected {
-  background: var(--accent-soft);
 }
 
 .floating-menu {

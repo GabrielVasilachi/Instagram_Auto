@@ -2,6 +2,7 @@ import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ThemeProvider } from './Theme';
 import LandingPage from './landing/LandingPage';
+import { publicPage } from './landing/pages';
 import './styles.css';
 import './appearance.css';
 
@@ -16,16 +17,13 @@ const studioPages = new Set([
   'calendar',
   'automation',
 ]);
-function isStudioRoute() {
-  return (
-    window.location.pathname.replace(/\/$/, '') !== '' ||
-    studioPages.has(window.location.hash.slice(1))
-  );
+function currentPage() {
+  return studioPages.has(window.location.hash.slice(1)) ? null : publicPage();
 }
 function Root() {
-  const [showStudio, setShowStudio] = useState(isStudioRoute);
+  const [page, setPage] = useState(currentPage);
   useEffect(() => {
-    const updateRoute = () => setShowStudio(isStudioRoute());
+    const updateRoute = () => setPage(currentPage());
     window.addEventListener('hashchange', updateRoute);
     window.addEventListener('popstate', updateRoute);
     return () => {
@@ -34,11 +32,11 @@ function Root() {
     };
   }, []);
   useEffect(() => {
-    const section = !showStudio && document.getElementById(window.location.hash.slice(1));
+    const section = page && document.getElementById(window.location.hash.slice(1));
     if (section) section.scrollIntoView();
     else window.scrollTo(0, 0);
-  }, [showStudio]);
-  return showStudio ? (
+  }, [page]);
+  return !page ? (
     <ThemeProvider>
       <Suspense
         fallback={
@@ -51,7 +49,7 @@ function Root() {
       </Suspense>
     </ThemeProvider>
   ) : (
-    <LandingPage />
+    <LandingPage page={page} />
   );
 }
 createRoot(document.getElementById('root')!).render(

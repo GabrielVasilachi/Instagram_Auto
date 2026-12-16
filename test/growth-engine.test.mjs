@@ -13,7 +13,7 @@ test('growth engine classifies messages and produces an original creative brief'
   assert.equal(detectPillar(quote), 'discipline');
   assert.equal(design.growth.pillar, 'discipline');
   assert.ok(design.growth.hook.length > 15);
-  assert.equal(design.growth.cta, 'Follow for habits you can keep.');
+  assert.equal(design.growth.cta, 'Follow for company on the late shift.');
   assert.equal(design.growth.objective, 'follow');
   assert.ok(scoreShareability(quote) >= 70);
   assert.ok(design.duration >= 5 && design.duration <= 16);

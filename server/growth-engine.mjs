@@ -160,6 +160,8 @@ export const GROWTH_RECIPES = [
 
 const pillarRules = [
   ['discipline', /disciplin|habit|standard|promise|consistent|routine/i],
+  ['discipline', /\b(work|shift|practice|trade|studied|working)\b/i],
+  ['resilience', /\b(help|alone|friend|together|carry|behind|beside)\b/i],
   ['focus', /focus|attention|distraction|deep work|noise|priority/i],
   ['resilience', /fail|fall|pain|hard|storm|quit|setback|delayed|denied/i],
   ['self-respect', /respect|worth|boundary|choose yourself|approval/i],

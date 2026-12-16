@@ -22,8 +22,17 @@ You need [Node.js 22](https://nodejs.org/), Git, an Instagram **Business account
    npm run dev
    ```
 
-4. Open `http://127.0.0.1:5173` and sign in with the `ADMIN_PASSWORD` from `.env`. Press `Ctrl+C` in the terminal to stop the app.
+4. Open `http://127.0.0.1:5173`, choose **Sign in** and log in with the `ADMIN_PASSWORD` from `.env`. Press `Ctrl+C` in the terminal to stop the app.
 
 Keep `.env` private. Do not publish it or use someone else's token without their permission. Set `INSTAGRAM_USERNAME` to your account name without `@`; `BRAND_NAME` is printed on generated media. Before publishing, check that the dashboard shows your account and preview the content. The sample text in [`content/quotes.json`](content/quotes.json) is in English and can be replaced with your own.
 
-Running locally opens the dashboard. Follow [REMOTE_DEPLOYMENT.md](REMOTE_DEPLOYMENT.md) for publishing that runs continuously, and [VIDEO_EDITOR.md](VIDEO_EDITOR.md) for video editing.
+Follow [REMOTE_DEPLOYMENT.md](REMOTE_DEPLOYMENT.md) for publishing that runs continuously, and [VIDEO_EDITOR.md](VIDEO_EDITOR.md) for video editing.
+
+## Public tools
+
+Visitors can open these pages without a studio password.
+
+- **Post maker** (`/post-maker`) exports a square, portrait or Story JPEG. Images and titles are processed in the browser and discarded when the page is closed.
+- **Reel sounds** (`/sounds`) plays eight-second samples of the nine bundled original tracks. Run `node scripts/sound-samples.mjs` after changing those recordings to rebuild the MP3s and waveform data in `src/landing/samples`.
+
+Neither tool posts to Instagram. The studio remains at `/#overview`.

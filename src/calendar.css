@@ -1,0 +1,339 @@
+.editorial {
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+.editorial button {
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.plan-tools,
+.plan-nav,
+.plan-mode,
+.plan-filters,
+.plan-date,
+.plan-copy > span,
+.plan-tools button,
+.plan-filters button,
+.plan-grid button > span,
+.plan-entry,
+.plan-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.plan-tools,
+.plan-date {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.plan-tools {
+  margin-bottom: 18px;
+}
+.plan-nav h2 {
+  font:
+    650 17px Inter,
+    sans-serif;
+  letter-spacing: -0.03em;
+  text-align: center;
+  width: 158px;
+  margin: 0;
+}
+.plan-nav h2:first-letter,
+.plan-date small:first-letter {
+  text-transform: uppercase;
+}
+.plan-tools button,
+.plan-filters button {
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: 550;
+  border-radius: 9px;
+}
+.plan-nav button {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  height: 36px;
+}
+.plan-nav button:has(svg) {
+  padding: 8px;
+}
+.plan-nav button:last-child {
+  margin-left: 6px;
+}
+.plan-mode {
+  background: var(--surface-soft);
+  padding: 4px;
+  border-radius: 12px;
+  gap: 2px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.plan-mode button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 5px #16183a16;
+}
+.plan-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(292px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.plan-month,
+.plan-agenda {
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: 0 5px 20px #16183a05;
+}
+.plan-filters {
+  padding: 15px;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.plan-filters button {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 8px;
+  gap: 6px;
+}
+.plan-filters b {
+  font-weight: 650;
+}
+.plan-filters button[aria-pressed='true'],
+.plan-nav button:hover,
+.plan-filters button:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.editorial [data-status='scheduled'] {
+  --dot: #7774fa;
+}
+.editorial [data-status='published'] {
+  --dot: #21ad83;
+}
+.editorial [data-status='failed'] {
+  --dot: #ef6363;
+}
+.editorial [data-status='publishing'] {
+  --dot: #e59b24;
+}
+.editorial i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border-top: 1px solid var(--line);
+}
+.plan-grid > span {
+  background: var(--surface-soft);
+  text-align: center;
+  padding: 12px 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.plan-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: clamp(72px, 8cqw, 92px);
+  background: var(--surface);
+  padding: 0;
+  border-radius: 0;
+}
+.plan-grid button.adjacent {
+  color: var(--muted);
+  background: color-mix(in srgb, var(--canvas) 65%, var(--surface));
+}
+.plan-grid button.adjacent strong {
+  opacity: 0.55;
+}
+.plan-grid button:is(:hover, :focus-visible),
+.plan-entry:hover {
+  background: var(--surface-soft);
+}
+.plan-grid button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent-soft) 54%, var(--surface));
+  box-shadow: inset 0 0 0 2px var(--brand-accent);
+  border-radius: 9px;
+}
+.plan-grid strong {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  font-size: 14px;
+  font-weight: 550;
+  border-radius: 50%;
+}
+.plan-grid [aria-current] strong,
+.editorial .plan-add {
+  background: var(--brand-accent);
+  color: white;
+}
+.plan-grid button > span {
+  height: 12px;
+  gap: 4px;
+}
+.plan-grid small {
+  font-size: 10px;
+}
+.plan-date {
+  padding: 22px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.plan-date small {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.plan-date h3 {
+  font-size: 22px;
+  letter-spacing: -0.045em;
+  margin: 5px 0 0;
+}
+.plan-add {
+  padding: 9px;
+  border-radius: 11px;
+}
+.editorial .plan-add:hover {
+  background: var(--brand-accent-hover);
+}
+.plan-entry {
+  width: 100%;
+  text-align: left;
+  padding: 20px 16px;
+  gap: 14px;
+}
+.plan-entry + .plan-entry {
+  border-top: 1px solid var(--line);
+}
+.plan-entry time {
+  align-self: flex-start;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 18px;
+}
+.plan-entry > svg {
+  color: var(--muted);
+  flex: none;
+}
+.plan-copy {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+}
+.plan-copy > span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 18px;
+}
+.plan-copy strong {
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 550;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.plan-empty {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+  padding: 45px 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.plan-layout[data-list='true'] {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@container (min-width:760px) {
+  .plan-layout[data-list='true'] .plan-entry {
+    padding: 14px 22px;
+  }
+  .plan-layout[data-list='true'] .plan-copy {
+    display: grid;
+    grid-template-columns: 100px 1fr 104px;
+    align-items: center;
+  }
+  .plan-layout[data-list='true'] .plan-date {
+    padding: 12px 22px;
+  }
+  .plan-layout[data-list='true'] .plan-date h3 {
+    font-size: 16px;
+  }
+}
+@container (max-width:810px) {
+  .plan-layout {
+    grid-template-columns: 1fr;
+  }
+  .plan-grid button {
+    min-height: clamp(52px, 11cqw, 76px);
+  }
+}
+@container (max-width:560px) {
+  .plan-nav {
+    width: 100%;
+    gap: 4px;
+  }
+  .plan-nav h2 {
+    flex: 1;
+    font-size: 14px;
+    width: auto;
+  }
+  .plan-nav button:last-child {
+    margin-left: 2px;
+    padding-inline: 8px;
+  }
+  .plan-mode {
+    width: 100%;
+  }
+  .plan-mode button {
+    flex: 1;
+    justify-content: center;
+  }
+  .plan-filters {
+    padding: 8px;
+    gap: 0;
+  }
+  .plan-filters button {
+    font-size: 11px;
+    padding: 7px 5px;
+  }
+  .plan-grid button > span {
+    gap: 2px;
+  }
+  .plan-grid i {
+    height: 5px;
+    width: 5px;
+  }
+  .plan-grid strong {
+    width: 25px;
+    height: 25px;
+    font-size: 13px;
+  }
+  .plan-grid button {
+    gap: 2px;
+  }
+}

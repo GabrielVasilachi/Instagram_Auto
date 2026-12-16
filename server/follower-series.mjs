@@ -5,13 +5,17 @@ export function isFollowerEdition(design) {
 }
 
 export const followerSeries = {
-  focus: { name: 'Focus Reset', promise: 'practical focus resets', template: 'ocean' },
-  discipline: { name: 'Small Wins', promise: 'habits you can keep', template: 'forest' },
-  resilience: { name: 'Start Again', promise: 'small steps after setbacks', template: 'midnight' },
+  focus: { name: 'After Dusk', promise: 'stories that feel like home', template: 'ocean' },
+  discipline: { name: 'Late Hours', promise: 'company on the late shift', template: 'forest' },
+  resilience: { name: 'Still Here', promise: "quiet reminders you're not alone", template: 'midnight' },
 };
 
+export function seriesKey(pillar) {
+  if (Object.hasOwn(followerSeries, pillar)) return pillar;
+  if (['courage', 'self-respect'].includes(pillar)) return 'resilience';
+  return 'focus';
+}
+
 export function seriesFor(pillar) {
-  return followerSeries[pillar] ??
-    (['purpose', 'quiet-confidence'].includes(pillar) ? followerSeries.focus :
-      ['courage', 'self-respect'].includes(pillar) ? followerSeries.resilience : followerSeries.discipline);
+  return followerSeries[seriesKey(pillar)];
 }

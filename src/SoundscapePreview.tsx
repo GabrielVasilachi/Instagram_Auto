@@ -36,7 +36,7 @@ function Sample({ music, volume }: { music: string; volume: number }) {
         controls
         preload="none"
         aria-label={`Ascultă soundscape ${trackTitle(music)}`}
-        src={`/api/soundscapes/${encodeURIComponent(music)}/preview?v=2&attempt=${attempt}`}
+        src={`/api/soundscapes/${encodeURIComponent(music)}/preview?v=3&attempt=${attempt}`}
         onLoadStart={() => setError(false)}
         onWaiting={() => setLoading(true)}
         onCanPlay={() => setLoading(false)}

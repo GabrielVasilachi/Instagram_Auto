@@ -1,3 +1,5 @@
+import { CalendarDays, ChevronLeft, ChevronRight, List, Plus } from 'lucide-react';
+import './calendar.css';
 import { Select } from './Select';
 import Analytics from './Analytics';
 import { Icon } from './video-editor/Icon';
@@ -263,7 +265,7 @@ const pageMeta: Record<
     label: 'Calendar',
     eyebrow: 'Publishing',
     title: 'Calendar editorial',
-    description: 'Următoarele zile, deja organizate. Orele sunt afișate în fusul tău local.',
+    description: 'Orele sunt afișate în fusul tău local.',
   },
   library: {
     label: 'Assets',
@@ -379,9 +381,9 @@ function localInput(date = new Date(Date.now() + 3_600_000)) {
 }
 function initialDraft(): Draft {
   return {
-    quote: 'Discipline gets quiet before results get loud.',
+    quote: 'We used to race the streetlights home. I’d walk that road slowly now.',
     caption:
-      'A reminder for the work nobody sees.\n\nQuiet work. Visible results.\n\n#motivation #discipline #mindset #consistency',
+      'Which ordinary day would you visit again?\n\n#nostalgia #memories #silentforward',
     accent: accents[0],
     format: 'reel',
     scheduledFor: localInput(),
@@ -406,13 +408,6 @@ function dateKey(value: string) {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).format(new Date(value));
-}
-function shortDay(value: string) {
-  return new Intl.DateTimeFormat('ro-RO', {
-    weekday: 'short',
-    day: '2-digit',
-    month: 'short',
   }).format(new Date(value));
 }
 async function responseJson(response: Response) {
@@ -1400,7 +1395,10 @@ function DashboardApp({ onLogout }: { onLogout: () => void }) {
                 <ContentCalendar
                   posts={data.posts}
                   onPreview={openPreview}
-                  onCreate={() => startCreate('reel')}
+                  onCreate={(scheduledFor) => {
+                    setDraft(current => ({ ...current, scheduledFor, format: 'reel' }));
+                    go('studio');
+                  }}
                 />
               )}
               {page === 'studio' && (
@@ -1981,174 +1979,234 @@ function ContentCalendar({
 }: {
   posts: Post[];
   onPreview: (id: string) => void;
-  onCreate: () => void;
+  onCreate: (scheduledFor: string) => void;
 }) {
-  const [month, setMonth] = useState(() => dateKey(new Date().toISOString()).slice(0, 7));
-  const [view, setView] = useState('month');
-  const [selectedDay, setSelectedDay] = useState('');
-  const [year, number] = month.split('-').map(Number);
-  const start = new Date(year, number - 1, 1),
-    count = new Date(year, number, 0).getDate(),
-    offset = (start.getDay() + 6) % 7;
-  const monthly = posts
-    .filter((p) => dateKey(p.scheduledFor).startsWith(month))
-    .sort((a, b) => Date.parse(a.scheduledFor) - Date.parse(b.scheduledFor));
-  const grouped = Object.entries(
-    monthly.reduce<Record<string, Post[]>>((all, p) => {
-      (all[dateKey(p.scheduledFor)] ||= []).push(p);
-      return all;
-    }, {}),
+  const today = dateKey(new Date().toISOString());
+  const [day, setDay] = useState(today);
+  const [list, setList] = useState(false);
+  const [filter, setFilter] = useState<Status | 'all'>('all');
+  const month = day.slice(0, 7);
+  const selected = new Date(day + 'T12:00');
+  const year = selected.getFullYear();
+  const index = selected.getMonth();
+  const first = new Date(year, index, 1);
+  const offset = (first.getDay() + 6) % 7;
+  const length = new Date(year, index + 1, 0).getDate();
+  const monthLabel = selected.toLocaleDateString('ro-RO', { month: 'long', year: 'numeric' });
+  const monthly = useMemo(
+    () =>
+      posts
+        .filter((post) => dateKey(post.scheduledFor).startsWith(month))
+        .sort((a, b) => Date.parse(a.scheduledFor) - Date.parse(b.scheduledFor)),
+    [posts, month],
   );
-  const changeMonth = (delta: number) => {
-    const next = new Date(year, number - 1 + delta, 1);
-    setMonth(`${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`);
-    setSelectedDay('');
-  };
+  const groups = new Map<string, Post[]>();
+  for (const post of monthly) {
+    if (filter !== 'all' && filter !== post.status) continue;
+    const key = dateKey(post.scheduledFor);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(post);
+  }
+  function selectStatus(status: Status | 'all') {
+    const next = status === filter ? 'all' : status;
+    setFilter(next);
+    if (next === 'all') return;
+    const matches = monthly.filter((post) => post.status === next);
+    if (matches.length && !matches.some((post) => dateKey(post.scheduledFor) === day)) {
+      setDay(dateKey(matches[0].scheduledFor));
+    }
+  }
+  function move(delta: number) {
+    const next = new Date(year, index + delta, 1);
+    const key = dateKey(next.toISOString());
+    setDay(key.startsWith(today.slice(0, 7)) ? today : key);
+    setFilter('all');
+  }
+  function agenda(key: string, entries: Post[]) {
+    const nextHour = localInput();
+    const slot = key === today ? nextHour : key + 'T12:00';
+    const canCreate = key >= today && slot.startsWith(key);
+    return (
+      <section className="plan-agenda" key={key}>
+        <div className="plan-date">
+          <div>
+            <small>
+              {key === today
+                ? 'Astăzi'
+                : new Date(key + 'T12:00').toLocaleDateString('ro-RO', { weekday: 'long' })}
+            </small>
+            <h3>
+              {new Date(key + 'T12:00').toLocaleDateString('ro-RO', {
+                day: 'numeric',
+                month: 'long',
+              })}
+            </h3>
+          </div>
+          {canCreate && (
+            <button
+              className="plan-add"
+              aria-label={'Creează pentru ' + key}
+              title="Creează pentru această zi"
+              onClick={() => onCreate(slot)}
+            >
+              <Plus size={19} />
+            </button>
+          )}
+        </div>
+        {!entries.length && (
+          <div className="plan-empty">
+            <CalendarDays size={27} />
+            {filter === 'all' ? 'Nicio postare în această zi.' : 'Nicio postare cu acest status.'}
+            {filter !== 'all' && (
+              <button className="text-link" onClick={() => setFilter('all')}>
+                Vezi toate postările
+              </button>
+            )}
+          </div>
+        )}
+        {entries.map((post) => (
+          <button className="plan-entry" key={post.id} onClick={() => onPreview(post.id)}>
+            <time dateTime={post.scheduledFor}>
+              {new Date(post.scheduledFor).toLocaleTimeString('ro-RO', {
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
+            </time>
+            <span className="plan-copy">
+              <span>
+                <Icon name={post.format === 'reel' ? 'video' : 'image'} size={15} />
+                {post.format === 'reel' ? 'Reel' : 'Postare'}
+              </span>
+              <strong>{post.quote}</strong>
+              <span className="plan-state" data-status={post.status}>
+                <i />
+                {statusLabels[post.status]}
+              </span>
+            </span>
+            <ChevronRight size={15} />
+          </button>
+        ))}
+      </section>
+    );
+  }
   return (
-    <section className="calendar-section">
-      <div className="calendar-toolbar">
-        <div className="calendar-navigation">
-          <button
-            className="icon-button"
-            aria-label="Luna precedentă"
-            onClick={() => changeMonth(-1)}
-          >
-            <Icon name="back" />
+    <section className="editorial">
+      <div className="plan-tools">
+        <div className="plan-nav">
+          <button aria-label="Luna precedentă" onClick={() => move(-1)}>
+            <ChevronLeft size={17} />
           </button>
-          <h2>{start.toLocaleDateString('ro-RO', { month: 'long', year: 'numeric' })}</h2>
-          <button
-            className="icon-button"
-            aria-label="Luna următoare"
-            onClick={() => changeMonth(1)}
-          >
-            <Icon name="chevron" />
+          <h2 aria-live="polite">{monthLabel}</h2>
+          <button aria-label="Luna următoare" onClick={() => move(1)}>
+            <ChevronRight size={17} />
           </button>
           <button
-            className="secondary"
             onClick={() => {
-              setMonth(dateKey(new Date().toISOString()).slice(0, 7));
-              setSelectedDay('');
+              setDay(today);
+              setList(false);
+              setFilter('all');
             }}
           >
             Astăzi
           </button>
         </div>
-        <div className="view-toggle">
-          <button
-            className={view === 'month' ? 'active' : ''}
-            aria-pressed={view === 'month'}
-            onClick={() => setView('month')}
-          >
+        <div className="plan-mode">
+          <button aria-pressed={!list} onClick={() => setList(false)}>
+            <CalendarDays size={15} />
             Lună
           </button>
-          <button
-            className={view === 'list' ? 'active' : ''}
-            aria-pressed={view === 'list'}
-            onClick={() => setView('list')}
-          >
+          <button aria-pressed={list} onClick={() => setList(true)}>
+            <List size={16} />
             Listă
           </button>
         </div>
       </div>
-      {view === 'month' && (
-        <div className="calendar-scroll">
-          <div className="calendar-grid">
-            {['Lun', 'Mar', 'Mie', 'Joi', 'Vin', 'Sâm', 'Dum'].map((d) => (
-              <div className="calendar-weekday" key={d}>
-                {d}
-              </div>
-            ))}
-            {Array.from({ length: offset }, (_, i) => (
-              <div key={`blank-${i}`} className="calendar-day outside" />
-            ))}
-            {Array.from({ length: count }, (_, i) => {
-              const key = `${month}-${String(i + 1).padStart(2, '0')}`,
-                dayPosts = monthly.filter((p) => dateKey(p.scheduledFor) === key);
-              return (
-                <div
-                  key={key}
-                  className={`calendar-day ${selectedDay === key ? 'selected' : ''} ${dateKey(new Date().toISOString()) === key ? 'today' : ''}`}
-                >
+      <div className="plan-layout" data-list={list}>
+        <div className="plan-month">
+          <div className="plan-filters">
+            {[...plannerStatuses.slice(-1), ...plannerStatuses.slice(0, -1)].map(
+              ({ label, value }) => {
+                const count =
+                  value === 'all'
+                    ? monthly.length
+                    : monthly.filter((p) => p.status === value).length;
+                if (!count && value !== 'all' && filter !== value) return null;
+                return (
                   <button
-                    className="day-number"
-                    onClick={() => setSelectedDay(selectedDay === key ? '' : key)}
-                    aria-label={`Vezi ${key}`}
+                    key={value}
+                    data-status={value}
+                    aria-pressed={filter === value}
+                    onClick={() => selectStatus(value)}
                   >
-                    {i + 1}
+                    {value !== 'all' && <i />}
+                    {label} <b>{count}</b>
                   </button>
-                  {dayPosts.slice(0, 3).map((post) => (
-                    <button
-                      key={post.id}
-                      className={`calendar-event ${post.status}`}
-                      onClick={() => onPreview(post.id)}
-                      title={post.quote}
-                    >
-                      <i />
-                      <time>
-                        {new Date(post.scheduledFor).toLocaleTimeString('ro-RO', {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </time>
-                      <span>{post.quote}</span>
-                    </button>
-                  ))}
-                  {dayPosts.length > 3 && (
-                    <button className="text-link more-events" onClick={() => setSelectedDay(key)}>
-                      +{dayPosts.length - 3} elemente
-                    </button>
-                  )}
-                </div>
-              );
-            })}
+                );
+              },
+            )}
           </div>
+          {!list && (
+            <div className="plan-grid">
+              {['Lun', 'Mar', 'Mie', 'Joi', 'Vin', 'Sâm', 'Dum'].map((label) => (
+                <span key={label}>{label}</span>
+              ))}
+              {Array.from({ length: Math.ceil((length + offset) / 7) * 7 }, (_, i) => {
+                const date = new Date(year, index, i - offset + 1);
+                const key = dateKey(date.toISOString());
+                const entries = groups.get(key) ?? [];
+                const markers =
+                  entries.length > 4
+                    ? [...entries]
+                        .sort(
+                          (a, b) => Number(b.status === 'failed') - Number(a.status === 'failed'),
+                        )
+                        .slice(0, 4)
+                    : entries;
+                return (
+                  <button
+                    key={key}
+                    aria-current={key === today ? 'date' : undefined}
+                    aria-pressed={day === key}
+                    className={date.getMonth() !== index ? 'adjacent' : ''}
+                    aria-label={
+                      date.toLocaleDateString('ro-RO', { dateStyle: 'full' }) +
+                      ', ' +
+                      entries.length +
+                      ' postări'
+                    }
+                    onClick={() => {
+                      setDay(key);
+                      if (date.getMonth() !== index) setFilter('all');
+                    }}
+                  >
+                    <strong>{date.getDate()}</strong>
+                    <span>
+                      {markers.map((post) => (
+                        <i key={post.id} data-status={post.status} />
+                      ))}
+                      {entries.length > 4 && <small>+{entries.length - 4}</small>}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
-      )}
-      <div className="calendar-list">
-        {selectedDay && (
-          <div className="results-summary">
-            <strong>{selectedDay}</strong>
-            <button className="text-link" onClick={() => setSelectedDay('')}>
-              Toată luna
-            </button>
-          </div>
+        {list ? (
+          groups.size ? (
+            Array.from(groups, ([key, entries]) => agenda(key, entries))
+          ) : (
+            <div className="plan-empty">
+              Nu există postări pentru această selecție.
+              <button className="text-link" onClick={() => setList(false)}>
+                Vezi calendarul
+              </button>
+            </div>
+          )
+        ) : (
+          agenda(day, groups.get(day) ?? [])
         )}
-        {(view === 'list' || selectedDay) &&
-          grouped
-            .filter(([key]) => !selectedDay || key === selectedDay)
-            .map(([key, dayPosts]) => (
-              <section key={key} className="calendar-agenda">
-                <h3>{shortDay(dayPosts[0].scheduledFor)}</h3>
-                {dayPosts.map((post) => (
-                  <button className="agenda-item" key={post.id} onClick={() => onPreview(post.id)}>
-                    <time>
-                      {new Date(post.scheduledFor).toLocaleTimeString('ro-RO', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </time>
-                    <Icon name={post.format === 'reel' ? 'video' : 'image'} />
-                    <strong>{post.quote}</strong>
-                    <StatusBadge status={post.status} />
-                  </button>
-                ))}
-              </section>
-            ))}
       </div>
-      {!monthly.length && (
-        <EmptyState
-          title="O lună plină de posibilități"
-          description="Nu există conținut în această lună."
-          action={
-            <button className="primary" onClick={onCreate}>
-              Creează conținut
-            </button>
-          }
-        />
-      )}
-      {selectedDay && !grouped.some(([key]) => key === selectedDay) && (
-        <p className="empty">Nu există conținut pentru această zi.</p>
-      )}
     </section>
   );
 }
