@@ -200,7 +200,7 @@ export function useEditor() {
     const key = (e: KeyboardEvent) => {
       if (
         (e.target as HTMLElement).closest(
-          'input, textarea, select, [contenteditable="true"], [role="dialog"]',
+          'input, textarea, [role="combobox"], [contenteditable="true"], [role="dialog"]',
         )
       )
         return;

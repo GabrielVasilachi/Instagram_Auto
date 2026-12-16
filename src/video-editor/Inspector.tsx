@@ -1,3 +1,4 @@
+import { Select } from '../Select';
 import { clamp, trimClip } from './model';
 import type { Clip, TextClip } from './types';
 import type { Editor } from './useEditor';
@@ -112,16 +113,16 @@ export function Inspector({ editor: e }: { editor: Editor }) {
             </label>
             <label>
               Frame rate
-              <select
+              <Select
                 value={e.project.fps}
-                onChange={(event) =>
-                  e.edit((p) => ({ ...p, fps: Number(event.target.value) as 24 | 30 | 60 }))
+                onValueChange={(selectedValue) =>
+                  e.edit((p) => ({ ...p, fps: Number(selectedValue) as 24 | 30 | 60 }))
                 }
               >
                 <option value={24}>24 FPS</option>
                 <option value={30}>30 FPS</option>
                 <option value={60}>60 FPS</option>
-              </select>
+              </Select>
             </label>
             <p className="ve-muted">
               Select a clip, then drag it directly in the preview to position it.
@@ -166,17 +167,17 @@ export function Inspector({ editor: e }: { editor: Editor }) {
             {(clip.kind === 'video' || clip.kind === 'image') && (
               <label>
                 Track
-                <select
+                <Select
                   value={clip.track}
-                  onChange={(event) => {
-                    const track = event.target.value as 'video' | 'overlay';
+                  onValueChange={(selectedValue) => {
+                    const track = selectedValue as 'video' | 'overlay';
                     if (!e.project.tracks.find((t) => t.id === track)?.locked)
                       update((c) => ({ ...c, track }));
                   }}
                 >
                   <option value="video">V1 · Video</option>
                   <option value="overlay">V2 · Overlay</option>
-                </select>
+                </Select>
               </label>
             )}
           </div>
@@ -197,16 +198,16 @@ export function Inspector({ editor: e }: { editor: Editor }) {
               />
               <label>
                 Typeface
-                <select
+                <Select
                   value={clip.text.font}
-                  onChange={(event) =>
-                    text({ font: event.target.value as TextClip['text']['font'] })
+                  onValueChange={(selectedValue) =>
+                    text({ font: selectedValue as TextClip['text']['font'] })
                   }
                 >
                   <option value="sans">Inter</option>
                   <option value="serif">Lora</option>
                   <option value="mono">JetBrains Mono</option>
-                </select>
+                </Select>
               </label>
               <div className="ve-field-grid">
                 <NumberField
@@ -218,16 +219,16 @@ export function Inspector({ editor: e }: { editor: Editor }) {
                 />
                 <label>
                   Weight
-                  <select
+                  <Select
                     value={clip.text.weight}
-                    onChange={(event) => text({ weight: Number(event.target.value) })}
+                    onValueChange={(selectedValue) => text({ weight: Number(selectedValue) })}
                   >
                     {[400, 500, 600, 700, 800, 900].map((n) => (
                       <option value={n} key={n}>
                         {n}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
               </div>
               <div className="ve-segments" aria-label="Text alignment">
@@ -294,10 +295,10 @@ export function Inspector({ editor: e }: { editor: Editor }) {
               </label>
               <label>
                 Entrance animation
-                <select
+                <Select
                   value={clip.text.animation}
-                  onChange={(event) =>
-                    text({ animation: event.target.value as TextClip['text']['animation'] })
+                  onValueChange={(selectedValue) =>
+                    text({ animation: selectedValue as TextClip['text']['animation'] })
                   }
                 >
                   {[
@@ -312,7 +313,7 @@ export function Inspector({ editor: e }: { editor: Editor }) {
                       {l}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
             </div>
           )}
@@ -430,11 +431,11 @@ export function Inspector({ editor: e }: { editor: Editor }) {
               <h3>Audio & speed</h3>
               <label>
                 Speed
-                <select
+                <Select
                   aria-label="Speed"
                   value={clip.speed}
-                  onChange={(event) => {
-                    const speed = Number(event.target.value);
+                  onValueChange={(selectedValue) => {
+                    const speed = Number(selectedValue);
                     update((c) => ({
                       ...c,
                       speed,
@@ -447,7 +448,7 @@ export function Inspector({ editor: e }: { editor: Editor }) {
                       {n}×
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
               <Slider
                 editor={e}
@@ -510,10 +511,10 @@ export function Inspector({ editor: e }: { editor: Editor }) {
                 <h3>Transition</h3>
                 <label>
                   Transition
-                  <select
+                  <Select
                     value={clip.transition}
-                    onChange={(event) => {
-                      const transition = event.target.value as Clip['transition'];
+                    onValueChange={(selectedValue) => {
+                      const transition = selectedValue as Clip['transition'];
                       e.edit((p) => {
                         const prior = p.clips
                           .filter(
@@ -552,7 +553,7 @@ export function Inspector({ editor: e }: { editor: Editor }) {
                     <option value="none">None</option>
                     <option value="fade">Fade in / out</option>
                     <option value="dissolve">Dissolve from previous</option>
-                  </select>
+                  </Select>
                 </label>
                 {clip.transition !== 'none' && (
                   <NumberField

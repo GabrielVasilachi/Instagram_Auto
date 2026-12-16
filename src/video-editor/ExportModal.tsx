@@ -1,3 +1,4 @@
+import { Select } from '../Select';
 import { useEffect, useRef, useState } from 'react';
 import { dimensions, durationOf } from './model';
 import type { ExportResult, ExportSettings, Project } from './types';
@@ -139,27 +140,27 @@ export function ExportModal({ project, onClose }: { project: Project; onClose: (
             <fieldset disabled={busy} className="ve-export-options">
               <label>
                 Resolution
-                <select
+                <Select
                   aria-label="Resolution"
                   value={settings.resolution}
-                  onChange={(event) =>
+                  onValueChange={(selectedValue) =>
                     setSettings((s) => ({
                       ...s,
-                      resolution: Number(event.target.value) as 720 | 1080,
+                      resolution: Number(selectedValue) as 720 | 1080,
                     }))
                   }
                 >
                   <option value={720}>720p · HD</option>
                   <option value={1080}>1080p · Full HD</option>
-                </select>
+                </Select>
               </label>
               <label>
                 Frame rate
-                <select
+                <Select
                   aria-label="Frame rate"
                   value={settings.fps}
-                  onChange={(event) =>
-                    setSettings((s) => ({ ...s, fps: Number(event.target.value) as 24 | 30 | 60 }))
+                  onValueChange={(selectedValue) =>
+                    setSettings((s) => ({ ...s, fps: Number(selectedValue) as 24 | 30 | 60 }))
                   }
                 >
                   {[24, 30, 60].map((fps) => (
@@ -167,23 +168,23 @@ export function ExportModal({ project, onClose }: { project: Project; onClose: (
                       {fps} FPS
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
               <label>
                 Quality
-                <select
+                <Select
                   aria-label="Quality"
                   value={settings.quality}
-                  onChange={(event) =>
+                  onValueChange={(selectedValue) =>
                     setSettings((s) => ({
                       ...s,
-                      quality: event.target.value as ExportSettings['quality'],
+                      quality: selectedValue as ExportSettings['quality'],
                     }))
                   }
                 >
                   <option value="standard">Standard · smaller file</option>
                   <option value="high">High · sharper details</option>
-                </select>
+                </Select>
               </label>
               <label>
                 Format<div className="ve-static-input">MP4 · H.264 + AAC</div>

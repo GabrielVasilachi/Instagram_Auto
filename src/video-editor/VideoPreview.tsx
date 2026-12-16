@@ -1,3 +1,4 @@
+import { Select } from '../Select';
 import { useEffect, useRef, useState } from 'react';
 import type { MutableRefObject } from 'react';
 import { dimensions, durationOf, timeLabel, clamp } from './model';
@@ -155,10 +156,10 @@ export function VideoPreview({
           Player <small>LIVE PREVIEW</small>
         </span>
         <div className="ve-inline">
-          <select
+          <Select
             aria-label="Canvas aspect ratio"
             value={e.project.ratio}
-            onChange={(event) => e.edit((p) => ({ ...p, ratio: event.target.value as Ratio }))}
+            onValueChange={(selectedValue) => e.edit((p) => ({ ...p, ratio: selectedValue as Ratio }))}
           >
             {(['9:16', '16:9', '1:1', '4:5'] as const).map((r) => (
               <option key={r} value={r}>
@@ -166,17 +167,17 @@ export function VideoPreview({
                 {r === '9:16' ? ' · Reel' : ''}
               </option>
             ))}
-          </select>
-          <select
+          </Select>
+          <Select
             aria-label="Preview zoom"
             value={zoom}
-            onChange={(event) => setZoom(Number(event.target.value))}
+            onValueChange={(selectedValue) => setZoom(Number(selectedValue))}
           >
             <option value={1}>Fit</option>
             <option value={0.5}>50%</option>
             <option value={1.25}>125%</option>
             <option value={1.5}>150%</option>
-          </select>
+          </Select>
         </div>
       </div>
       <div className="ve-stage" ref={stage}>

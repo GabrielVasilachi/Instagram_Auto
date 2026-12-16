@@ -1,0 +1,100 @@
+button.studio-select,
+.ve-app button.studio-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 39px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.studio-select > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.studio-select > svg {
+  flex: none;
+  color: var(--muted);
+  transition: transform 0.16s;
+}
+.studio-select[aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+button.studio-select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+button.studio-select:is(:hover, [aria-expanded='true']):enabled {
+  border-color: var(--accent);
+}
+.ve-app button.studio-select {
+  min-height: 30px;
+  padding: 5px 8px;
+  font-size: 11px;
+  border-radius: 6px;
+}
+.ve-panel-heading button.studio-select {
+  width: auto;
+  max-width: 120px;
+}
+.studio-options {
+  position: fixed;
+  z-index: 100000;
+  width: max-content;
+  max-width: min(420px, calc(100vw - 16px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow:
+    0 14px 36px #10153224,
+    0 2px 6px #1015320a;
+  font-size: 13px;
+  line-height: 1.4;
+  scrollbar-width: thin;
+}
+.studio-options [role='option'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.studio-options svg {
+  flex: none;
+}
+.studio-options [data-active='true'] {
+  background: var(--surface-soft);
+}
+.studio-options [aria-selected='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio-options {
+    animation: select-in 0.14s ease-out;
+  }
+  @keyframes select-in {
+    from {
+      opacity: 0;
+      transform: translateY(-3px);
+    }
+  }
+}

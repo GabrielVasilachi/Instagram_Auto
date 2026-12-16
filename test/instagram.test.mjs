@@ -106,3 +106,38 @@ test('story publishing creates a STORIES video container before publishing', asy
     process.env.INSTAGRAM_ACCOUNT_ID = previousAccount;
   }
 });
+
+test('rate-limited analytics stop before the next batch and do not block publishing', async (t) => {
+  const instagram = await import('../server/instagram.mjs?analytics-backoff');
+  const previous = { ...process.env };
+  process.env.INSTAGRAM_ACCESS_TOKEN = 'test-token';
+  process.env.INSTAGRAM_ACCOUNT_ID = 'account-1';
+  delete process.env.VERCEL;
+  t.after(() => {
+    for (const key of ['INSTAGRAM_ACCESS_TOKEN', 'INSTAGRAM_ACCOUNT_ID', 'VERCEL']) {
+      if (previous[key] === undefined) delete process.env[key];
+      else process.env[key] = previous[key];
+    }
+  });
+  let reads = 0;
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (url.pathname.endsWith('/insights')) {
+      reads++;
+      return Response.json({ error: { code: 80002 } }, { status: 400 });
+    }
+    if (url.pathname.endsWith('/media')) return Response.json({ id: 'container' });
+    if (url.pathname.endsWith('/container')) return Response.json({ status_code: 'FINISHED' });
+    assert.equal(url.pathname, '/account-1/media_publish');
+    return Response.json({ id: 'published' });
+  });
+
+  const load = () => instagram.fetchDailyAnalytics('2026-01', { views: 50 }, Date.UTC(2026, 1, 1));
+  await assert.rejects(load, { httpStatus: 429 });
+  await assert.rejects(load, { httpStatus: 429 });
+  assert.equal(reads, 3);
+  const result = await instagram.publishToInstagram(
+    { format: 'reel', caption: 'Test' },
+    'https://example.com/reel.mp4',
+  );
+  assert.equal(result.id, 'published');
+});

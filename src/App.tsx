@@ -1,3 +1,5 @@
+import { Select } from './Select';
+import Analytics from './Analytics';
 import { Icon } from './video-editor/Icon';
 import { FloatingMenu } from './FloatingMenu';
 import { ThemeToggle } from './Theme';
@@ -272,8 +274,8 @@ const pageMeta: Record<
   analytics: {
     label: 'Analytics',
     eyebrow: 'Insights',
-    title: 'Vezi ce funcționează',
-    description: 'Rezultatele reale ale conținutului publicat.',
+    title: 'Performanța contului',
+    description: '',
   },
   automation: {
     label: 'Automation',
@@ -585,44 +587,44 @@ function DesignControls({
       </fieldset>
       <label>
         Font
-        <select value={draft.design.font} onChange={(e) => update({ font: e.target.value })}>
+        <Select value={draft.design.font} onValueChange={(selectedValue) => update({ font: selectedValue })}>
           {options.fonts.map((value) => (
             <option key={value}>{value}</option>
           ))}
-        </select>
+        </Select>
       </label>
       <label>
         Majuscule
-        <select
+        <Select
           value={draft.design.textCase}
-          onChange={(e) => update({ textCase: e.target.value })}
+          onValueChange={(selectedValue) => update({ textCase: selectedValue })}
         >
           {options.textCases.map((value) => (
             <option key={value}>{value}</option>
           ))}
-        </select>
+        </Select>
       </label>
       <label>
         Poziție
-        <select
+        <Select
           value={draft.design.textPosition}
-          onChange={(e) => update({ textPosition: e.target.value })}
+          onValueChange={(selectedValue) => update({ textPosition: selectedValue })}
         >
           {options.textPositions.map((value) => (
             <option key={value}>{value}</option>
           ))}
-        </select>
+        </Select>
       </label>
       <label>
         Aliniere
-        <select
+        <Select
           value={draft.design.textAlign}
-          onChange={(e) => update({ textAlign: e.target.value })}
+          onValueChange={(selectedValue) => update({ textAlign: selectedValue })}
         >
           {options.textAlignments.map((value) => (
             <option key={value}>{value}</option>
           ))}
-        </select>
+        </Select>
       </label>
       <Range
         label="Dimensiune"
@@ -660,22 +662,22 @@ function DesignControls({
         <>
           <label>
             Animație
-            <select
+            <Select
               value={draft.design.animation}
-              onChange={(e) => update({ animation: e.target.value })}
+              onValueChange={(selectedValue) => update({ animation: selectedValue })}
             >
               {options.animations.map((value) => (
                 <option key={value}>{value}</option>
               ))}
-            </select>
+            </Select>
           </label>
           <label>
             Soundscape
-            <select value={draft.design.music} onChange={(e) => update({ music: e.target.value })}>
+            <Select value={draft.design.music} onValueChange={(selectedValue) => update({ music: selectedValue })}>
               {options.music.map((value) => (
                 <option key={value} value={value}>{trackTitle(value)}</option>
               ))}
-            </select>
+            </Select>
           </label>
           <SoundscapePreview music={draft.design.music} volume={draft.design.musicVolume} />
           <p className="settings-note">
@@ -1214,16 +1216,6 @@ function DashboardApp({ onLogout }: { onLogout: () => void }) {
                   <Icon name="calendar" /> Vezi calendarul
                 </button>
               )}
-              {page === 'analytics' && (
-                <button
-                  className="secondary"
-                  onClick={() =>
-                    action('/api/insights/refresh', 'POST', 'Datele au fost actualizate.')
-                  }
-                >
-                  <Icon name="replay" /> Actualizează insights
-                </button>
-              )}
             </div>
           </header>
           {notice && (
@@ -1451,7 +1443,7 @@ function DashboardApp({ onLogout }: { onLogout: () => void }) {
                   }}
                 />
               )}
-              {page === 'analytics' && <Analytics posts={data.posts} recentDays={recentDays} />}
+              {page === 'analytics' && <Analytics />}
               {(page === 'settings' || page === 'automation') && (
                 <Settings
                   section={page}
@@ -1816,11 +1808,11 @@ function Planner({
           />
         </label>
         <label>
-          <select aria-label="Format" value={format} onChange={(e) => onFormat(e.target.value)}>
+          <Select aria-label="Format" value={format} onValueChange={(selectedValue) => onFormat(selectedValue)}>
             <option value="all">Toate formatele</option>
             <option value="reel">Reels</option>
             <option value="post">Postări</option>
-          </select>
+          </Select>
         </label>
         <button
           type="button"
@@ -1853,18 +1845,18 @@ function Planner({
       <div id="planner-options" className="planner-options" hidden={!showOptions}>
         <label className="filter-control">
           <span>Sursă</span>
-          <select value={source} onChange={(e) => setSource(e.target.value)}>
+          <Select value={source} onValueChange={(selectedValue) => setSource(selectedValue)}>
             <option value="all">Toate</option>
             <option value="auto">Autopilot</option>
             <option value="manual">Manual</option>
-          </select>
+          </Select>
         </label>
         <label className="filter-control">
           <span>Ordine</span>
-          <select value={sort} onChange={(e) => setSort(e.target.value)}>
+          <Select value={sort} onValueChange={(selectedValue) => setSort(selectedValue)}>
             <option value="schedule">Programare ↑</option>
             <option value="latest">Programare ↓</option>
-          </select>
+          </Select>
         </label>
       </div>
       <div className="results-summary">
@@ -2293,13 +2285,13 @@ function Library({
           <div className="panel">
             <label>
               Soundscape
-              <select value={music} onChange={(e) => setMusic(e.target.value)}>
+              <Select value={music} onValueChange={(selectedValue) => setMusic(selectedValue)}>
                 {options.music.map((value) => (
                   <option key={value} value={value}>
                     {trackTitle(value)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             <SoundscapePreview music={music} volume={60} />
             <p className="settings-note">
@@ -2312,127 +2304,6 @@ function Library({
   );
 }
 
-function Analytics({
-  posts,
-  recentDays,
-}: {
-  posts: Post[];
-  recentDays: { key: string; label: string; count: number }[];
-}) {
-  const published = posts.filter((post) => post.status === 'published'),
-    measured = published.filter((post) => post.design.performance),
-    totalViews = measured.reduce((sum, post) => sum + (post.design.performance?.views || 0), 0),
-    totalShares = measured.reduce((sum, post) => sum + (post.design.performance?.shares || 0), 0),
-    totalSaves = measured.reduce((sum, post) => sum + (post.design.performance?.saved || 0), 0),
-    measuredReels = measured.filter((post) => post.format === 'reel'),
-    averageWatch =
-      measuredReels.reduce(
-        (sum, post) => sum + (post.design.performance?.averageWatchTimeMs || 0),
-        0,
-      ) /
-      Math.max(1, measuredReels.length) /
-      1000;
-  const attributed = measured.filter((post) => post.design.performance?.follows != null);
-  const follows = attributed.reduce((sum, post) => sum + (post.design.performance?.follows ?? 0), 0);
-  const attributedReach = attributed.reduce((sum, post) => sum + (post.design.performance?.reach ?? 0), 0);
-  const recipeGroups = measured.reduce<Record<string, { total: number; count: number }>>(
-    (result, post) => {
-      const recipe = post.design.growth?.recipe || post.design.template;
-      const group = (result[recipe] ||= { total: 0, count: 0 });
-      group.total += post.design.performance?.score || 0;
-      group.count += 1;
-      return result;
-    },
-    {},
-  );
-  const recipes = Object.entries(recipeGroups)
-    .map(([recipe, value]) => [recipe, Math.round(value.total / value.count)] as const)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 6);
-  return (
-    <>
-      <section className="analytics-cards">
-        <Metric
-          label="Urmăritori câștigați"
-          value={attributed.length ? follows : '—'}
-          detail={attributedReach ? `${(1000 * follows / attributedReach).toFixed(1)} la 1.000 reach cumulat` : 'Date de atribuire indisponibile'}
-          trend="Conversie"
-        />
-        <Metric
-          label="Views măsurate"
-          value={totalViews}
-          detail={`${measured.length} materiale analizate`}
-          trend="Insights"
-        />
-        <Metric label="Distribuiri" value={totalShares} detail="semnal de reach" trend="Priority" />
-        <Metric
-          label="Salvări"
-          value={totalSaves}
-          detail="valoare pe termen lung"
-          trend="Quality"
-        />
-        <Metric
-          label="Watch mediu"
-          value={`${averageWatch.toFixed(1)}s`}
-          detail="Reel-uri analizate"
-          trend="Retention"
-        />
-      </section>
-      <section className="analytics-grid">
-        <div className="panel">
-          <SectionHead eyebrow="OUTPUT" title="Ultimele 7 zile" />
-          <div className="large-chart">
-            {recentDays.map((day) => (
-              <div key={day.key}>
-                <span>
-                  <i style={{ height: `${Math.max(4, day.count * 28)}px` }} />
-                </span>
-                <strong>{day.count}</strong>
-                <small>{day.label}</small>
-              </div>
-            ))}
-          </div>
-          <div className="growth-signals">
-            <span>
-              <strong>Watch time</strong>
-              <small>Hook în prima secundă</small>
-            </span>
-            <span>
-              <strong>Shares</strong>
-              <small>Mesaje trimise în DM</small>
-            </span>
-            <span>
-              <strong>Saves</strong>
-              <small>Idei de revăzut</small>
-            </span>
-          </div>
-        </div>
-        <div className="panel">
-          <SectionHead eyebrow="GROWTH LAB" title="Rețete după performanță" />
-          <div className="ranking">
-            {recipes.map(([recipe, score], index) => (
-              <div key={recipe}>
-                <span>{index + 1}</span>
-                <strong>{recipe}</strong>
-                <i>
-                  <b style={{ width: `${score}%` }} />
-                </i>
-                <em>{score}</em>
-              </div>
-            ))}
-            {!recipes.length && (
-              <p className="empty">Insights se colectează automat după publicare.</p>
-            )}
-          </div>
-          <p className="settings-note">
-            Motorul folosește 75% rețete validate și 25% experimente noi. Scorul combină retenția,
-            distribuirile, salvările, aprecierile și comentariile.
-          </p>
-        </div>
-      </section>
-    </>
-  );
-}
 function Settings({
   section,
   data,
@@ -2784,14 +2655,14 @@ function EditModal({
           <div className="form-row">
             <label>
               Format
-              <select
+              <Select
                 disabled={Boolean(draft.design.editorMedia)}
                 value={draft.format}
-                onChange={(e) => setDraft({ ...draft, format: e.target.value as Format })}
+                onValueChange={(selectedValue) => setDraft({ ...draft, format: selectedValue as Format })}
               >
                 <option value="reel">Reel</option>
                 <option value="post">Postare</option>
-              </select>
+              </Select>
             </label>
             <label>
               Data și ora

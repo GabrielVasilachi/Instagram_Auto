@@ -1,0 +1,236 @@
+.insights {
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+.insight-toolbar,
+.insight-toolbar label,
+.insight-followers {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.insight-toolbar {
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0 0 22px;
+  gap: 16px;
+}
+.insight-toolbar label {
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.insight-toolbar button.studio-select {
+  width: auto;
+  padding: 12px 4px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--surface);
+  color: inherit;
+  border: 0;
+}
+.insight-toolbar label:has([aria-expanded=true]) {
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-soft);
+}
+.insight-followers {
+  margin-left: auto;
+  gap: 6px;
+}
+.insight-followers b {
+  color: var(--ink);
+}
+.insight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.insight-card,
+.insight-dialog {
+  position: relative;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 4px 16px #14163606;
+  text-align: left;
+  font: inherit;
+  padding: 0;
+}
+.insight-card {
+  cursor: zoom-in;
+  min-width: 0;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.insight-card:first-child {
+  grid-column: 1/-1;
+}
+.insight-card:hover {
+  border-color: var(--brand-accent);
+  box-shadow: var(--shadow);
+}
+.insight-expand,
+.insight-close {
+  position: absolute;
+  right: 22px;
+  top: 22px;
+  color: var(--muted);
+}
+.insight-close {
+  background: var(--surface-soft);
+  border: none;
+  border-radius: 50%;
+  padding: 9px;
+  display: flex;
+  cursor: pointer;
+}
+.insight-content {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 28px 42px;
+  gap: 7px;
+}
+.insight-title {
+  font-size: 15px;
+  font-weight: 600;
+  padding-right: 30px;
+}
+.insight-content strong {
+  font-size: 32px;
+  letter-spacing: -0.05em;
+  line-height: 1.15;
+}
+.insight-card:first-child strong,
+.insight-dialog strong {
+  font-size: 42px;
+}
+.insight-peak,
+.insight-dialog > div > span:first-of-type,
+.insight-loading {
+  color: var(--muted);
+  font-size: 13px;
+}
+.insight-plot {
+  display: block;
+  position: relative;
+  height: 155px;
+  margin: 28px 4px 0 44px;
+  color: #9060eb;
+  touch-action: pan-y;
+}
+.insight-card:first-child .insight-plot {
+  height: 225px;
+  color: #df398a;
+}
+.insight-card:nth-child(3n) .insight-plot {
+  color: #507fea;
+}
+.insight-plot svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  overflow: visible;
+  inset: 0;
+}
+.insight-rule {
+  position: absolute;
+  width: 100%;
+  left: 0;
+  border-top: 1px dashed var(--line);
+}
+.insight-rule span,
+.insight-tick {
+  position: absolute;
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--muted);
+  font-weight: 450;
+}
+.insight-rule span {
+  right: calc(100% + 10px);
+  transform: translateY(-50%);
+}
+.insight-tick {
+  top: calc(100% + 12px);
+}
+.insight-plot i {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: currentColor;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.insight-guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed currentColor;
+}
+.insight-tooltip {
+  position: absolute;
+  top: -24px;
+  transform: translateX(-50%);
+  padding: 10px 14px;
+  background: #20212d;
+  color: white;
+  font-size: 12px;
+  text-align: center;
+  white-space: nowrap;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+.insight-tooltip b {
+  display: block;
+  margin-top: 4px;
+  font-size: 16px;
+}
+.insight-dialog {
+  position: fixed;
+  margin: auto;
+  width: min(1080px, 95vw);
+  max-height: 92dvh;
+}
+.insight-dialog::backdrop {
+  background: var(--overlay);
+  backdrop-filter: blur(5px);
+}
+.insight-dialog > div {
+  padding: 28px 28px 12px;
+}
+.insight-dialog .insight-content {
+  padding-inline: 0;
+}
+.insight-dialog .insight-plot {
+  cursor: crosshair;
+  height: clamp(160px, 46dvh, 520px);
+}
+body:has(.insight-dialog[open]) {
+  overflow: hidden;
+}
+@container (max-width:790px) {
+  .insight-grid {
+    grid-template-columns: 1fr;
+  }
+  .insight-followers {
+    margin-left: 0;
+  }
+  .insight-content {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 650px) {
+  .insight-dialog > div {
+    padding-inline: 16px;
+  }
+  .insight-tick {
+    font-size: 10px;
+  }
+}

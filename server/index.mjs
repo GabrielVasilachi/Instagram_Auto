@@ -43,6 +43,8 @@ import { DESIGN_OPTIONS, normalizeAccent, normalizeDesign, sanitizeText } from '
 import { calculatePerformanceScore, GROWTH_VERSION, growthDesignFor } from './growth-engine.mjs';
 import {
   fetchMediaInsights,
+  fetchMonthlyAnalytics,
+  fetchDailyAnalytics,
   instagramConfigured,
   instagramRequest,
   instagramRequestWithToken,
@@ -597,6 +599,44 @@ app.post('/api/queue/rebuild', async (_request, response) => {
     await releaseWorkerLease('instagram-publisher', owner).catch((error) =>
       console.error('[queue-lease]', error instanceof Error ? error.message : error),
     );
+  }
+});
+
+let monthlyAnalytics;
+const dailyReports = new Map();
+app.get('/api/analytics', async (_request, response) => {
+  if (!monthlyAnalytics || Date.now() >= monthlyAnalytics.expires) {
+    monthlyAnalytics = {
+      expires: Date.now() + 300_000,
+      data: fetchMonthlyAnalytics().catch((error) => {
+        monthlyAnalytics = null;
+        throw error;
+      }),
+    };
+  }
+  try {
+    const report = await monthlyAnalytics.data;
+    const month = _request.query.month;
+    if (month === undefined) return response.json(report);
+    const selected = report.months.find((entry) => entry.month === month);
+    if (!selected) return response.status(400).json({ error: 'Lună indisponibilă.' });
+    for (const [key, entry] of dailyReports) {
+      if (entry.expires <= Date.now()) dailyReports.delete(key);
+    }
+    if (!dailyReports.has(month)) {
+      const ttl = month === report.months.at(-1).month ? 600_000 : 86_400_000;
+      const data = fetchDailyAnalytics(month, selected.values).catch((error) => {
+        dailyReports.delete(month);
+        throw error;
+      });
+      dailyReports.set(month, { expires: Date.now() + ttl, data });
+    }
+    response.json(await dailyReports.get(month).data);
+  } catch (error) {
+    if (error.httpStatus === 429) {
+      return response.status(429).json({ error: 'Meta limitează temporar cererile Analytics.' });
+    }
+    response.status(502).json({ error: 'Datele Meta sunt momentan indisponibile.' });
   }
 });
 
